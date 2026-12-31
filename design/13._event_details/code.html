@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickSpends — Event Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#060D1A',
+        'cobalt-blue': '#3B82F6',
+        'ice-cyan': '#38BDF8',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-accent': '#0284C7',
+        'light-on-accent': '#131313',
+        'light-secondary': '#BE123C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE4E6',
+        'light-on-secondary-container': '#881337',
+        'light-tertiary': '#4338CA',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0E7FF',
+        'light-on-tertiary-container': '#312E81',
+        'light-positive': '#047857',
+        'light-on-positive': '#FFFFFF',
+        'light-positive-container': '#D1FAE5',
+        'light-on-positive-container': '#064E3B',
+        'light-pending': '#B45309',
+        'light-on-pending': '#FFFFFF',
+        'light-pending-container': '#FEF3C7',
+        'light-on-pending-container': '#78350F',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-surface': '#F1F5F9',
+        'light-on-surface': '#0F172A',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#0F172A',
+        'light-surface-glass': '#FFFFFF',
+        'light-on-surface-glass': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E2E8F0',
+        'light-surface-container': '#CBD5E1',
+        'light-surface-container-high': '#94A3B8',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-strong': '#94A3B8',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#060D1A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-accent': '#38BDF8',
+        'dark-on-accent': '#060D1A',
+        'dark-secondary': '#FDA4AF',
+        'dark-on-secondary': '#4C0519',
+        'dark-secondary-container': '#4C1D24',
+        'dark-on-secondary-container': '#FFE4E6',
+        'dark-tertiary': '#A5B4FC',
+        'dark-on-tertiary': '#1E1B4B',
+        'dark-tertiary-container': '#2E2A5E',
+        'dark-on-tertiary-container': '#E0E7FF',
+        'dark-positive': '#34D399',
+        'dark-on-positive': '#022C22',
+        'dark-positive-container': '#064E3B',
+        'dark-on-positive-container': '#D1FAE5',
+        'dark-pending': '#FBBF24',
+        'dark-on-pending': '#1C1917',
+        'dark-pending-container': '#451A03',
+        'dark-on-pending-container': '#FEF3C7',
+        'dark-error': '#FDA4AF',
+        'dark-on-error': '#4C0519',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-surface': '#060D1A',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-elevated': '#0F1D33',
+        'dark-on-surface-elevated': '#F1F5F9',
+        'dark-surface-glass': '#132440',
+        'dark-on-surface-glass': '#F1F5F9',
+        'dark-surface-container-lowest': '#040914',
+        'dark-surface-container-low': '#0B1526',
+        'dark-surface-container': '#12213A',
+        'dark-surface-container-high': '#1B2E4E',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#253B5E',
+        'dark-outline-strong': '#38578A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md': ['34px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-x-hidden flex flex-col pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Ambient Blue Glass Glows -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-20 -left-16 w-72 h-72 rounded-full bg-cobalt-blue/20 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-96 -right-20 w-64 h-64 rounded-full bg-ice-cyan/15 blur-3xl"></div>
+
+    <!-- Contextual Header -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="../events/Events.html" aria-label="Back to Events" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline text-dark-on-surface hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-dark-positive-container text-dark-on-positive-container font-label text-label-md">Active event</span>
+    </header>
+
+    <main class="relative z-10 px-page-margin flex flex-col gap-section flex-1">
+      <!-- Event Hero Summary -->
+      <section class="overflow-hidden rounded-xl bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline-strong flex flex-col">
+        <div class="relative h-36 w-full overflow-hidden">
+          <img src="images/image_1.png" alt="Candlelit New Year&#39;s Eve dinner table" class="w-full h-full object-cover">
+          <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-dark-surface-elevated/90 via-dark-surface/20 to-transparent"></div>
+        </div>
+        <div class="p-gutter-xl pt-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant tabular-nums">Dec 31, 2026 · Home &amp; Indiranagar</span>
+            <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-dark-on-surface">New Year&#39;s Eve Dinner</h1>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-on-surface tabular-nums">₹4,200</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-positive tabular-nums">₹3,300 left</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="w-full h-2 rounded-full bg-dark-surface-container-high overflow-hidden">
+              <div class="h-full bg-dark-accent rounded-full w-[56%]"></div>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant tabular-nums">56% of ₹7,500 event budget used</span>
+          </div>
+
+          <a href="../add-transaction/AddTransactionSheet.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded-full bg-dark-accent text-dark-on-accent font-label font-medium hover:brightness-110">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Add event expense</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Event Breakdown -->
+      <section class="grid grid-cols-2 gap-gutter-sm" aria-label="Event spend by group">
+        <div class="p-gutter-md rounded-lg bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Food &amp; drinks</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">₹2,850</span>
+        </div>
+        <div class="p-gutter-md rounded-lg bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-0.5">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Decor &amp; supplies</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">₹1,350</span>
+        </div>
+      </section>
+
+      <!-- Event Ledger -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="Event transactions">
+        <div class="flex items-baseline justify-between px-1">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Event expenses</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">3 entries</span>
+        </div>
+
+        <ul class="rounded-lg bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline divide-y divide-dark-outline overflow-hidden">
+          <li>
+            <a href="../transaction-details/TransactionDetails.html" class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high/60">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="w-9 h-9 rounded-full bg-dark-secondary-container text-dark-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">bakery_dining</span>
+                </span>
+                <div class="min-w-0 flex flex-col">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Artisan Bakery &amp; Desserts</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">HDFC ••4821 · Dec 31</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-secondary tabular-nums shrink-0">−₹1,450</span>
+            </a>
+          </li>
+          <li>
+            <a href="../transaction-details/TransactionDetails.html" class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high/60">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="w-9 h-9 rounded-full bg-dark-secondary-container text-dark-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">shopping_basket</span>
+                </span>
+                <div class="min-w-0 flex flex-col">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Fresh Market Groceries</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">HDFC ••4821 · Dec 30</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-secondary tabular-nums shrink-0">−₹1,400</span>
+            </a>
+          </li>
+          <li>
+            <a href="../transaction-details/TransactionDetails.html" class="flex items-center justify-between gap-gutter-md px-gutter-lg py-gutter-md hover:bg-dark-surface-container-high/60">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <span class="w-9 h-9 rounded-full bg-dark-secondary-container text-dark-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">local_florist</span>
+                </span>
+                <div class="min-w-0 flex flex-col">
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Tableware &amp; Candles</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">ICICI ••9104 · Dec 29</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-secondary tabular-nums shrink-0">−₹1,350</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Secondary Actions -->
+      <section class="mt-auto pt-gutter-md flex items-center gap-gutter-sm">
+        <button type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-gutter-md rounded-full bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline-strong text-dark-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+          <span data-design-text-token="label-lg">Edit budget</span>
+        </button>
+        <button type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-gutter-md rounded-full bg-dark-surface-container border border-dark-outline-strong text-dark-on-surface-variant font-label text-label-lg hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+          <span data-design-text-token="label-lg">Archive event</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

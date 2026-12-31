@@ -1,6 +1,9 @@
 # Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 .vscode/
+!.vscode/
+.vscode/*
+!.vscode/mcp.json
 
 # dependencies
 node_modules/
@@ -46,5 +49,3 @@ app-example
 
 
 .env
-
-package-lock.json

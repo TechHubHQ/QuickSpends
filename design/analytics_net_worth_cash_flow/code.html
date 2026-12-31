@@ -1,0 +1,540 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickSpends — Analytics (Net Worth &amp; Cash Flow)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#060D1A',
+        'cobalt-blue': '#3B82F6',
+        'ice-cyan': '#38BDF8',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-accent': '#0284C7',
+        'light-on-accent': '#131313',
+        'light-secondary': '#BE123C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE4E6',
+        'light-on-secondary-container': '#881337',
+        'light-tertiary': '#4338CA',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0E7FF',
+        'light-on-tertiary-container': '#312E81',
+        'light-positive': '#047857',
+        'light-on-positive': '#FFFFFF',
+        'light-positive-container': '#D1FAE5',
+        'light-on-positive-container': '#064E3B',
+        'light-pending': '#B45309',
+        'light-on-pending': '#FFFFFF',
+        'light-pending-container': '#FEF3C7',
+        'light-on-pending-container': '#78350F',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-surface': '#F1F5F9',
+        'light-on-surface': '#0F172A',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#0F172A',
+        'light-surface-glass': '#FFFFFF',
+        'light-on-surface-glass': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E2E8F0',
+        'light-surface-container': '#CBD5E1',
+        'light-surface-container-high': '#94A3B8',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-strong': '#94A3B8',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#060D1A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-accent': '#38BDF8',
+        'dark-on-accent': '#060D1A',
+        'dark-secondary': '#FDA4AF',
+        'dark-on-secondary': '#4C0519',
+        'dark-secondary-container': '#4C1D24',
+        'dark-on-secondary-container': '#FFE4E6',
+        'dark-tertiary': '#A5B4FC',
+        'dark-on-tertiary': '#1E1B4B',
+        'dark-tertiary-container': '#2E2A5E',
+        'dark-on-tertiary-container': '#E0E7FF',
+        'dark-positive': '#34D399',
+        'dark-on-positive': '#022C22',
+        'dark-positive-container': '#064E3B',
+        'dark-on-positive-container': '#D1FAE5',
+        'dark-pending': '#FBBF24',
+        'dark-on-pending': '#1C1917',
+        'dark-pending-container': '#451A03',
+        'dark-on-pending-container': '#FEF3C7',
+        'dark-error': '#FDA4AF',
+        'dark-on-error': '#4C0519',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-surface': '#060D1A',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-elevated': '#0F1D33',
+        'dark-on-surface-elevated': '#F1F5F9',
+        'dark-surface-glass': '#132440',
+        'dark-on-surface-glass': '#F1F5F9',
+        'dark-surface-container-lowest': '#040914',
+        'dark-surface-container-low': '#0B1526',
+        'dark-surface-container': '#12213A',
+        'dark-surface-container-high': '#1B2E4E',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#253B5E',
+        'dark-outline-strong': '#38578A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md': ['34px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-x-hidden flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Ambient Blue Glass Glows -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-cobalt-blue/20 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-96 -left-20 w-64 h-64 rounded-full bg-ice-cyan/15 blur-3xl"></div>
+
+    <!-- Shared Shell Header -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-dark-primary-container border border-dark-outline-strong text-dark-on-primary-container flex items-center justify-center font-headline text-title-md">
+          <span data-design-text-token="title-md">A</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Insights</span>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-dark-on-surface">Analytics</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <select aria-label="Period" class="min-h-[36px] px-gutter-md rounded-full bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline-strong text-label-md text-dark-on-surface">
+          <option selected>Dec 2026</option>
+          <option>Last 6 months</option>
+          <option>2026 YTD</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="relative z-10 px-page-margin flex flex-col gap-section">
+      <!-- 1. Net Worth Line Graph -->
+      <section class="p-gutter-lg rounded-xl bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline-strong flex flex-col gap-gutter-md" aria-label="Net worth trend">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Net worth</span>
+            <span id="nw-value" data-design-text-token="display-md-mobile" class="font-display text-display-md-mobile text-dark-on-surface tabular-nums">₹16,94,500</span>
+          </div>
+          <span id="nw-delta" data-design-text-token="label-sm" class="px-gutter-sm py-1 rounded-full bg-dark-positive-container text-dark-on-positive-container font-label text-label-sm tabular-nums">+9.1% (6M)</span>
+        </div>
+
+        <!-- Timeframe Switcher -->
+        <div class="flex items-center gap-gutter-xs" role="tablist" aria-label="Net worth timeframe">
+          <button type="button" role="tab" aria-selected="false" data-nw="3m" class="nw-tab px-gutter-md py-1 rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-label text-label-sm">
+            <span data-design-text-token="label-sm">3M</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" data-nw="6m" class="nw-tab px-gutter-md py-1 rounded-full bg-dark-accent text-dark-on-accent font-label text-label-sm">
+            <span data-design-text-token="label-sm">6M</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-nw="1y" class="nw-tab px-gutter-md py-1 rounded-full bg-dark-surface-container border border-dark-outline text-dark-on-surface-variant font-label text-label-sm">
+            <span data-design-text-token="label-sm">1Y</span>
+          </button>
+        </div>
+
+        <!-- Vector Line + Area Chart -->
+        <div class="flex flex-col gap-1">
+          <svg viewBox="0 0 310 112" class="w-full h-28 overflow-visible" role="img" aria-label="Net worth line graph from July to December">
+            <defs>
+              <linearGradient id="nw-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32"></stop>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Subtle Horizontal Gridlines -->
+            <line x1="0" y1="20" x2="310" y2="20" stroke="#253B5E" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="56" x2="310" y2="56" stroke="#253B5E" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="92" x2="310" y2="92" stroke="#253B5E" stroke-width="1"></line>
+            <!-- Area & Line -->
+            <path id="nw-area" d="M 8 82 C 50 78, 75 68, 124 60 C 172 52, 204 42, 248 28 C 276 20, 292 16, 302 12 L 302 92 L 8 92 Z" fill="url(#nw-fill)"></path>
+            <path id="nw-line" d="M 8 82 C 50 78, 75 68, 124 60 C 172 52, 204 42, 248 28 C 276 20, 292 16, 302 12" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"></path>
+            <!-- Data Points -->
+            <circle cx="8" cy="82" r="3" fill="#0F1D33" stroke="#38BDF8" stroke-width="2"></circle>
+            <circle cx="67" cy="70" r="3" fill="#0F1D33" stroke="#38BDF8" stroke-width="2"></circle>
+            <circle cx="126" cy="60" r="3" fill="#0F1D33" stroke="#38BDF8" stroke-width="2"></circle>
+            <circle cx="185" cy="46" r="3" fill="#0F1D33" stroke="#38BDF8" stroke-width="2"></circle>
+            <circle cx="244" cy="29" r="3" fill="#0F1D33" stroke="#38BDF8" stroke-width="2"></circle>
+            <circle cx="302" cy="12" r="4.5" fill="#38BDF8" stroke="#060D1A" stroke-width="2"></circle>
+          </svg>
+          <div class="flex items-center justify-between px-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Jul</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Aug</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Sep</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Oct</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Nov</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface font-medium">Dec</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Cash Flow Line Graphs (Income vs Expense) -->
+      <section class="p-gutter-lg rounded-xl bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-gutter-md" aria-label="Cash flow line graph">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Cash flow</h2>
+          <div class="flex items-center gap-gutter-md">
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1 font-label text-label-sm text-dark-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-full bg-dark-positive"></span> Income
+            </span>
+            <span data-design-text-token="label-sm" class="inline-flex items-center gap-1 font-label text-label-sm text-dark-on-surface-variant">
+              <span class="w-2.5 h-2.5 rounded-full bg-dark-secondary"></span> Spent
+            </span>
+          </div>
+        </div>
+
+        <!-- Monthly Inflow vs Outflow Figures -->
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Inflow</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-positive tabular-nums">₹72,000</span>
+          </div>
+          <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Outflow</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-secondary tabular-nums">₹24,600</span>
+          </div>
+          <div class="p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline flex flex-col">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Net saved</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-accent tabular-nums">+₹47,400</span>
+          </div>
+        </div>
+
+        <!-- Dual-Series Line Chart -->
+        <div class="flex flex-col gap-1">
+          <svg viewBox="0 0 310 112" class="w-full h-28 overflow-visible" role="img" aria-label="Cash flow line graphs comparing monthly income and spending">
+            <defs>
+              <linearGradient id="cf-income-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#34D399" stop-opacity="0.22"></stop>
+                <stop offset="100%" stop-color="#34D399" stop-opacity="0.0"></stop>
+              </linearGradient>
+              <linearGradient id="cf-spent-fill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FDA4AF" stop-opacity="0.18"></stop>
+                <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.0"></stop>
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="22" x2="310" y2="22" stroke="#253B5E" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="57" x2="310" y2="57" stroke="#253B5E" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="92" x2="310" y2="92" stroke="#253B5E" stroke-width="1"></line>
+
+            <!-- Income Line -->
+            <path d="M 8 30 C 48 28, 86 34, 126 26 C 166 18, 206 24, 244 20 C 272 17, 290 16, 302 15 L 302 92 L 8 92 Z" fill="url(#cf-income-fill)"></path>
+            <path d="M 8 30 C 48 28, 86 34, 126 26 C 166 18, 206 24, 244 20 C 272 17, 290 16, 302 15" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round"></path>
+
+            <!-- Spending Line -->
+            <path d="M 8 68 C 48 64, 86 58, 126 62 C 166 66, 206 54, 244 64 C 272 70, 290 72, 302 74 L 302 92 L 8 92 Z" fill="url(#cf-spent-fill)"></path>
+            <path d="M 8 68 C 48 64, 86 58, 126 62 C 166 66, 206 54, 244 64 C 272 70, 290 72, 302 74" fill="none" stroke="#FDA4AF" stroke-width="2.5" stroke-linecap="round"></path>
+
+            <!-- Income Points -->
+            <circle cx="8" cy="30" r="3" fill="#0F1D33" stroke="#34D399" stroke-width="2"></circle>
+            <circle cx="126" cy="26" r="3" fill="#0F1D33" stroke="#34D399" stroke-width="2"></circle>
+            <circle cx="244" cy="20" r="3" fill="#0F1D33" stroke="#34D399" stroke-width="2"></circle>
+            <circle cx="302" cy="15" r="4" fill="#34D399" stroke="#060D1A" stroke-width="2"></circle>
+
+            <!-- Spending Points -->
+            <circle cx="8" cy="68" r="3" fill="#0F1D33" stroke="#FDA4AF" stroke-width="2"></circle>
+            <circle cx="126" cy="62" r="3" fill="#0F1D33" stroke="#FDA4AF" stroke-width="2"></circle>
+            <circle cx="244" cy="64" r="3" fill="#0F1D33" stroke="#FDA4AF" stroke-width="2"></circle>
+            <circle cx="302" cy="74" r="4" fill="#FDA4AF" stroke="#060D1A" stroke-width="2"></circle>
+          </svg>
+          <div class="flex items-center justify-between px-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Jul</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Aug</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Sep</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Oct</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Nov</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface font-medium">Dec</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Spending Breakdown Pie Chart -->
+      <section class="p-gutter-lg rounded-xl bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-gutter-md" aria-label="Spending pie chart">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Spending by category</h2>
+          <a href="../transactions/TransactionHistory.html" class="font-label text-label-md text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">View all</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-gutter-lg">
+          <!-- Donut Pie Chart (circumference = 2 * pi * 42 = 263.89) -->
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90" role="img" aria-label="Spending category pie chart">
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#1B2E4E" stroke-width="14"></circle>
+              <!-- 40% Dining (#FDA4AF): 105.56 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#FDA4AF" stroke-width="14" stroke-dasharray="105.56 263.89" stroke-dashoffset="0"></circle>
+              <!-- 25% Travel (#60A5FA): 65.97 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#60A5FA" stroke-width="14" stroke-dasharray="65.97 263.89" stroke-dashoffset="-105.56"></circle>
+              <!-- 20% Bills (#38BDF8): 52.78 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#38BDF8" stroke-width="14" stroke-dasharray="52.78 263.89" stroke-dashoffset="-171.53"></circle>
+              <!-- 15% Shopping (#A5B4FC): 39.58 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#A5B4FC" stroke-width="14" stroke-dasharray="39.58 263.89" stroke-dashoffset="-224.31"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Spent</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">₹24.6k</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <ul class="flex-1 flex flex-col gap-gutter-sm min-w-0">
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-secondary shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Dining</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">40%</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-primary shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Travel</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">25%</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-accent shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Bills</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">20%</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-tertiary shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Shopping</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">15%</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. Asset & Net Worth Mix Pie Chart -->
+      <section class="p-gutter-lg rounded-xl bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-gutter-md" aria-label="Asset allocation pie chart">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Net worth mix</h2>
+          <a href="../portfolio/PortfolioOverview.html" class="font-label text-label-md text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">Portfolio</span>
+          </a>
+        </div>
+
+        <div class="flex items-center gap-gutter-lg">
+          <!-- Donut Pie Chart -->
+          <div class="relative w-28 h-28 shrink-0 flex items-center justify-center">
+            <svg viewBox="0 0 110 110" class="w-full h-full -rotate-90" role="img" aria-label="Asset allocation pie chart">
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#1B2E4E" stroke-width="14"></circle>
+              <!-- 52% Mutual funds (#34D399): 137.22 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#34D399" stroke-width="14" stroke-dasharray="137.22 263.89" stroke-dashoffset="0"></circle>
+              <!-- 28% Bank & cash (#38BDF8): 73.89 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#38BDF8" stroke-width="14" stroke-dasharray="73.89 263.89" stroke-dashoffset="-137.22"></circle>
+              <!-- 20% FD & gold (#A5B4FC): 52.78 -->
+              <circle cx="55" cy="55" r="42" fill="none" stroke="#A5B4FC" stroke-width="14" stroke-dasharray="52.78 263.89" stroke-dashoffset="-211.11"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-on-surface-variant">Assets</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">₹16.9L</span>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <ul class="flex-1 flex flex-col gap-gutter-sm min-w-0">
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-positive shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Mutual funds</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">52%</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-accent shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">Bank &amp; cash</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">28%</span>
+            </li>
+            <li class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full bg-dark-tertiary shrink-0"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface truncate">FD &amp; gold</span>
+              </span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface tabular-nums shrink-0">20%</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. Needs / Wants / Savings Summary -->
+      <section class="p-gutter-lg rounded-lg bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-dark-on-surface">Needs · Wants · Savings</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant tabular-nums">22% · 12% · 66%</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-dark-surface-container-high">
+          <div class="bg-dark-primary h-full w-[22%]"></div>
+          <div class="bg-dark-secondary h-full w-[12%]"></div>
+          <div class="bg-dark-accent h-full w-[66%]"></div>
+        </div>
+        <div class="flex items-center justify-between pt-gutter-xs">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Top merchant: Metro Mart (4 visits)</span>
+          <a href="../transactions/TransactionHistory.html" class="font-label text-label-md text-dark-primary hover:underline">
+            <span data-design-text-token="label-md">Inspect</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[390px] mx-auto bg-dark-surface-elevated/80 backdrop-blur-md border-t border-dark-outline px-gutter-sm py-gutter-sm z-30">
+      <div class="grid grid-cols-5 items-center">
+        <a href="../home/HomeDashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-dark-on-surface-variant hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">home</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+        </a>
+        <a href="../analytics/Analytics.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-dark-primary font-medium">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Analytics</span>
+        </a>
+        <div class="flex items-center justify-center">
+          <a href="../add-transaction/AddTransactionSheet.html" aria-label="Add transaction" class="w-12 h-12 rounded-full bg-dark-accent text-dark-on-accent flex items-center justify-center border border-dark-outline-strong">
+            <span class="material-symbols-outlined text-[24px]">add</span>
+          </a>
+        </div>
+        <a href="../portfolio/PortfolioOverview.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-dark-on-surface-variant hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Portfolio</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-0.5 py-1 text-dark-on-surface-variant hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const nwTabs = document.querySelectorAll('.nw-tab');
+      const nwDelta = document.getElementById('nw-delta');
+      const nwLine = document.getElementById('nw-line');
+      const nwArea = document.getElementById('nw-area');
+      const paths = {
+        '3m': {
+          delta: '+4.8% (3M)',
+          line: 'M 8 56 C 64 52, 120 44, 178 36 C 228 28, 268 20, 302 12',
+          area: 'M 8 56 C 64 52, 120 44, 178 36 C 228 28, 268 20, 302 12 L 302 92 L 8 92 Z'
+        },
+        '6m': {
+          delta: '+9.1% (6M)',
+          line: 'M 8 82 C 50 78, 75 68, 124 60 C 172 52, 204 42, 248 28 C 276 20, 292 16, 302 12',
+          area: 'M 8 82 C 50 78, 75 68, 124 60 C 172 52, 204 42, 248 28 C 276 20, 292 16, 302 12 L 302 92 L 8 92 Z'
+        },
+        '1y': {
+          delta: '+18.4% (1Y)',
+          line: 'M 8 88 C 52 84, 96 74, 144 62 C 194 50, 242 32, 302 12',
+          area: 'M 8 88 C 52 84, 96 74, 144 62 C 194 50, 242 32, 302 12 L 302 92 L 8 92 Z'
+        }
+      };
+
+      nwTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const key = tab.getAttribute('data-nw');
+          nwTabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              t.classList.remove('bg-dark-surface-container', 'border', 'border-dark-outline', 'text-dark-on-surface-variant');
+              t.classList.add('bg-dark-accent', 'text-dark-on-accent');
+            } else {
+              t.classList.remove('bg-dark-accent', 'text-dark-on-accent');
+              t.classList.add('bg-dark-surface-container', 'border', 'border-dark-outline', 'text-dark-on-surface-variant');
+            }
+          });
+          if (paths[key]) {
+            nwDelta.textContent = paths[key].delta;
+            nwLine.setAttribute('d', paths[key].line);
+            nwArea.setAttribute('d', paths[key].area);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

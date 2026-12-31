@@ -1,94 +1,54 @@
 # QuickSpends
 
-QuickSpends is a comprehensive personal finance tracking application built with Expo and Supabase. It allows users to manage transactions, budgets, savings, loans, and more with a smooth and intuitive mobile interface.
+QuickSpends is an Expo mobile UI for personal finance tracking. The app is
+currently a mock client: screens use in-memory sample data and do not connect
+to an API, authentication provider, or database. Mock changes are lost when
+the app restarts; local appearance and notification preferences remain on the
+device.
 
-## Project Structure
+## Project structure
 
 ```text
 QuickSpends
-├── app/                  # Expo Router pages and layouts
-│   ├── (tabs)/           # Main tab-based navigation
-│   ├── account-details/  # Account management screens
-│   ├── _layout.tsx       # Root layout configuration
-│   └── index.tsx         # App entry point
-├── assets/               # Static assets (images, fonts, etc.)
-├── scripts/              # Maintenance and setup scripts
-│   ├── setup-db.ts       # Database initialization script
-│   └── reset-project.js  # Project reset utility
-├── src/                  # Application source code
-│   ├── components/       # Reusable UI components
-│   ├── config/           # Application configuration
-│   ├── context/          # React Context providers (Auth, Theme, etc.)
-│   ├── hooks/            # Custom React hooks
-│   ├── lib/              # Library initializations (Supabase, etc.)
-│   ├── screens/          # Core screen components
-│   ├── styles/           # Global styles and themes
-│   ├── theme/            # Theme definitions
-│   └── utils/            # Utility functions
-├── supabase/             # Supabase configuration and migrations
-│   └── migrations/       # SQL migration files
-├── app.json              # Expo configuration
-├── package.json          # Project dependencies and scripts
-└── tsconfig.json         # TypeScript configuration
+├── mobile/              # Expo Router client
+│   ├── app/              # Routes and navigation
+│   ├── assets/           # App images and icons
+│   ├── src/              # Screens, components, hooks, themes, utilities
+│   ├── package.json      # Mobile dependencies and Expo scripts
+│   └── package-lock.json
+├── backend/             # Go API module and its server package
+├── docs/                # Product scope and architecture notes
+├── Makefile             # Commands for mobile and Go server work
+└── .planning/           # Project planning metadata
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
+Prerequisites: Node.js 18+ and npm. For native development, use Expo Go or an
+Android/iOS emulator.
 
-- [Node.js](https://nodejs.org/) (v18 or later)
-- [Expo Go](https://expo.dev/go) app on your mobile device or an emulator
-- [Supabase](https://supabase.com/) account and project
+```bash
+make mobile-install
+make mobile-start
+```
 
-### Setup
+Run `make mobile-android`, `make mobile-ios`, or `make mobile-web` to start a
+target directly. The app opens with a demo profile and sample data; sign-in
+and sign-up forms also accept local mock credentials.
 
-1.  **Clone the repository**:
-    ```bash
-    git clone <repository-url>
-    cd QuickSpends
-    ```
+## Available scripts
 
-2.  **Install dependencies**:
-    ```bash
-    npm install
-    ```
+- `make mobile-start`, `make mobile-start-dev`, `make mobile-tunnel`: Start Expo.
+- `make mobile-lint`: Run ESLint for the mobile app.
+- `make mobile-build-android-preview`: Build an Android preview with EAS.
+- `make server-run`, `make server-test`, `make server-build`: Run Go server tasks.
+- `make help`: List the available command groups.
 
-3.  **Configure Environment Variables**:
-    Create a `.env` file in the root directory and add your Supabase credentials:
-    ```env
-    EXPO_PUBLIC_SUPABASE_URL=your-supabase-url
-    EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-    EXPO_SUPABASE_DB_URL=your-postgresql-connection-string
-    ```
-    > [!NOTE]
-    > `EXPO_SUPABASE_DB_URL` is required for running the database setup and migration scripts.
+The mobile client is still mock-only. The Go service is not implemented yet;
+the server targets become usable when its Go module and API entry point are
+added. See the [backend layout](backend/README.md) for the planned structure.
 
-4.  **Setup the Database**:
-    Run the setup script to create the necessary tables and seed default categories:
-    ```bash
-    npm run db:setup
-    ```
+## Product planning
 
-### Running the App
-
-- **Start the development server**:
-  ```bash
-  npm run start
-  ```
-- **Run on Android**:
-  ```bash
-  npm run android
-  ```
-- **Run on iOS**:
-  ```bash
-  npm run ios
-  ```
-
-## Available Scripts
-
-- `npm run start`: Starts the Expo development server with cache cleared.
-- `npm run db:setup`: Initializes the Supabase database schema and seeds default data.
-- `npm run db:migrate`: Runs database migrations.
-- `npm run lint`: Runs ESLint to check for code quality issues.
-- `npm run build:android:preview`: Builds an Android preview using EAS.
-- `npm run reset-project`: Resets the project to a clean state.
+See the [feature inventory](docs/FEATURE_INVENTORY.md) for current scope
+decisions.

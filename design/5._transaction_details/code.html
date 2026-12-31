@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickSpends — Transaction Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#060D1A',
+        'cobalt-blue': '#3B82F6',
+        'ice-cyan': '#38BDF8',
+        'light-primary': '#1D4ED8',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-accent': '#0284C7',
+        'light-on-accent': '#131313',
+        'light-secondary': '#BE123C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFE4E6',
+        'light-on-secondary-container': '#881337',
+        'light-tertiary': '#4338CA',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0E7FF',
+        'light-on-tertiary-container': '#312E81',
+        'light-positive': '#047857',
+        'light-on-positive': '#FFFFFF',
+        'light-positive-container': '#D1FAE5',
+        'light-on-positive-container': '#064E3B',
+        'light-pending': '#B45309',
+        'light-on-pending': '#FFFFFF',
+        'light-pending-container': '#FEF3C7',
+        'light-on-pending-container': '#78350F',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-surface': '#F1F5F9',
+        'light-on-surface': '#0F172A',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#0F172A',
+        'light-surface-glass': '#FFFFFF',
+        'light-on-surface-glass': '#0F172A',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E2E8F0',
+        'light-surface-container': '#CBD5E1',
+        'light-surface-container-high': '#94A3B8',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-outline-strong': '#94A3B8',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#060D1A',
+        'dark-primary-container': '#1E3A8A',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-accent': '#38BDF8',
+        'dark-on-accent': '#060D1A',
+        'dark-secondary': '#FDA4AF',
+        'dark-on-secondary': '#4C0519',
+        'dark-secondary-container': '#4C1D24',
+        'dark-on-secondary-container': '#FFE4E6',
+        'dark-tertiary': '#A5B4FC',
+        'dark-on-tertiary': '#1E1B4B',
+        'dark-tertiary-container': '#2E2A5E',
+        'dark-on-tertiary-container': '#E0E7FF',
+        'dark-positive': '#34D399',
+        'dark-on-positive': '#022C22',
+        'dark-positive-container': '#064E3B',
+        'dark-on-positive-container': '#D1FAE5',
+        'dark-pending': '#FBBF24',
+        'dark-on-pending': '#1C1917',
+        'dark-pending-container': '#451A03',
+        'dark-on-pending-container': '#FEF3C7',
+        'dark-error': '#FDA4AF',
+        'dark-on-error': '#4C0519',
+        'dark-error-container': '#7F1D1D',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-surface': '#060D1A',
+        'dark-on-surface': '#F1F5F9',
+        'dark-surface-elevated': '#0F1D33',
+        'dark-on-surface-elevated': '#F1F5F9',
+        'dark-surface-glass': '#132440',
+        'dark-on-surface-glass': '#F1F5F9',
+        'dark-surface-container-lowest': '#040914',
+        'dark-surface-container-low': '#0B1526',
+        'dark-surface-container': '#12213A',
+        'dark-surface-container-high': '#1B2E4E',
+        'dark-on-surface-variant': '#94A3B8',
+        'dark-outline': '#253B5E',
+        'dark-outline-strong': '#38578A',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.025em', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-md': ['34px', { lineHeight: '40px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-dark-surface relative overflow-x-hidden flex flex-col pb-10" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Ambient Blue Glass Glows -->
+    <div aria-hidden="true" class="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full bg-cobalt-blue/20 blur-3xl"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-96 -left-20 w-64 h-64 rounded-full bg-ice-cyan/15 blur-3xl"></div>
+
+    <!-- Contextual Header -->
+    <header class="relative z-10 px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="../transactions/TransactionHistory.html" aria-label="Back to Transactions" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline text-dark-on-surface hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </a>
+      <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-label text-label-md">Expense</span>
+    </header>
+
+    <main class="relative z-10 px-page-margin flex flex-col gap-section flex-1">
+      <!-- Strong Amount / Name Header -->
+      <section class="p-gutter-xl rounded-xl bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline-strong flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-dark-secondary tabular-nums">−₹385</h1>
+        <p data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Blue Tokai Coffee</p>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Dining · Coffee · Dec 31, 2026 at 09:42 AM</span>
+      </section>
+
+      <!-- Grouped Ledger Facts -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="Transaction facts">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant px-1">Ledger details</h2>
+        <dl class="rounded-lg bg-dark-surface-glass/65 backdrop-blur-md border border-dark-outline divide-y divide-dark-outline px-gutter-lg">
+          <div class="flex items-center justify-between py-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Account</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface tabular-nums">HDFC Savings ••4821</dd>
+          </div>
+          <div class="flex items-center justify-between py-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Category</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Dining · Coffee</dd>
+          </div>
+          <div class="flex items-center justify-between py-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant">Payment app</dt>
+            <dd data-design-text-token="label-lg" class="font-label text-label-lg text-dark-on-surface">Google Pay (UPI)</dd>
+          </div>
+          <div class="flex items-center justify-between py-gutter-md gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant shrink-0">Payee UPI ID</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface text-right break-all">bluetokai@okaxis</dd>
+          </div>
+          <div class="flex items-center justify-between py-gutter-md gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant shrink-0">Reference ID</dt>
+            <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface text-right">GPay-240318-781204</dd>
+          </div>
+          <div class="flex items-start justify-between py-gutter-md gap-gutter-md">
+            <dt data-design-text-token="body-sm" class="font-body text-body-sm text-dark-on-surface-variant shrink-0">Notes</dt>
+            <dd data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface text-right">Morning pour-over &amp; croissant</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Linked Context (Shown Only When Relevant) -->
+      <section class="flex flex-col gap-gutter-sm" aria-label="Linked context">
+        <h2 data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant px-1">Linked context</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-xs rounded-full bg-dark-surface-glass/75 backdrop-blur-md border border-dark-outline text-dark-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px] text-dark-primary" aria-hidden="true">sell</span>
+            <span data-design-text-token="label-md">Tag: Daily coffee</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Edit & Delete Actions -->
+      <section class="mt-auto pt-gutter-lg flex flex-col gap-gutter-sm">
+        <a href="../add-transaction/AddTransactionSheet.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-xl py-gutter-sm rounded-full bg-dark-accent text-dark-on-accent font-label font-medium hover:brightness-110">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Edit transaction</span>
+        </a>
+        <button type="button" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-xl py-gutter-sm rounded-full bg-dark-error-container text-dark-on-error-container border border-dark-outline font-label font-medium hover:brightness-110">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Delete transaction</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>
