@@ -2,7 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { format } from "date-fns";
 import { useFocusEffect, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeInUp, LinearTransition, useReducedMotion } from "react-native-reanimated";
 import Svg, { Circle } from "react-native-svg";
 import { CashFlowData, CategorySpending, MerchantSpending, NeedsWantsSavingsData, useAnalytics } from "../../hooks/useAnalytics";
@@ -29,6 +29,7 @@ type Props = {
 export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, merchants, categories, needsWantsSavings }: Props) {
   const { theme } = useTheme();
   const router = useRouter();
+  const { width: windowWidth } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const { getDailyCashFlowForRange } = useAnalytics();
   const [retryKey, setRetryKey] = useState(0);
@@ -68,7 +69,7 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
   const needsWantsIndex = selectedNeedsWants?.key === requestKey ? selectedNeedsWants.index : null;
   const card = { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderWidth: 1, borderRadius: 20, padding: 16, gap: 12 } as const;
   const title = { color: theme.colors.text, fontSize: 15, fontWeight: "700" } as const;
-  const subtitle = { color: theme.colors.textSecondary, fontSize: 11 } as const;
+  const subtitle = { color: theme.colors.textSecondary, fontSize: 12 } as const;
   const nwsTotal = needsWantsSavings
     ? needsWantsSavings.needs + needsWantsSavings.wants + needsWantsSavings.savings
     : 0;
@@ -103,7 +104,7 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
               borderRadius: 12,
               backgroundColor: (metrics.changePercent > 0 ? theme.colors.error : metrics.changePercent < 0 ? theme.colors.success : theme.colors.backgroundSecondary) + "18",
             }}>
-              <Text style={{ color: metrics.changePercent > 0 ? theme.colors.error : metrics.changePercent < 0 ? theme.colors.success : theme.colors.textSecondary, fontSize: 11, fontWeight: "700" }}>
+              <Text style={{ color: metrics.changePercent > 0 ? theme.colors.error : metrics.changePercent < 0 ? theme.colors.success : theme.colors.textSecondary, fontSize: 12, fontWeight: "700" }}>
                 {metrics.changePercent > 0 ? "↑ " : metrics.changePercent < 0 ? "↓ " : ""}{Math.abs(metrics.changePercent).toFixed(1)}%
               </Text>
             </View>}
@@ -135,18 +136,18 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
               >
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: item.color }} />
-                  <Text style={{ color: theme.colors.textSecondary, fontSize: 10, fontWeight: "600" }}>{item.label}</Text>
+                  <Text style={{ color: theme.colors.textSecondary, fontSize: 12, fontWeight: "600" }}>{item.label}</Text>
                 </View>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: theme.colors.text, fontSize: 16, fontWeight: "700" }}>{formatCurrency(item.value)}</Text>
                 <View style={{ height: 7, borderRadius: 4, overflow: "hidden", backgroundColor: theme.colors.border }}>
                   <Animated.View layout={graphLayout} style={{ width: `${comparisonWidths[index]}%`, height: "100%", borderRadius: 4, backgroundColor: item.color }} />
                 </View>
-                <Text style={{ color: theme.colors.textSecondary, fontSize: 10 }}>{item.dates}</Text>
+                <Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>{item.dates}</Text>
               </Pressable>;
             })}
           </View>
           <Text style={subtitle}>Bars use the same scale.</Text>
-          {periodIndex !== null && <Animated.Text key={`period-${periodIndex}`} entering={detailEntrance} accessibilityLiveRegion="polite" style={{ color: theme.colors.text, fontSize: 11, fontWeight: "600" }}>
+          {periodIndex !== null && <Animated.Text key={`period-${periodIndex}`} entering={detailEntrance} accessibilityLiveRegion="polite" style={{ color: theme.colors.text, fontSize: 12, fontWeight: "600" }}>
             {periodIndex === 0 ? "Selected period" : "Previous period"}: {formatCurrency(periodIndex === 0 ? metrics.expense : metrics.previousExpense)} spent
           </Animated.Text>}
           <Text style={subtitle}>{metrics.changePercent === null
@@ -162,9 +163,14 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
               <Text style={title}>Weekday spending</Text>
               <Text style={subtitle}>A rhythm of your selected-period expenses</Text>
             </View>
-            <Text style={{ color: theme.colors.primary, fontSize: 11, fontWeight: "700" }}>{formatCurrency(metrics.expense)}</Text>
+            <Text style={{ color: theme.colors.primary, fontSize: 12, fontWeight: "700" }}>{formatCurrency(metrics.expense)}</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ flexGrow: 1, alignItems: "flex-end", gap: 3, paddingTop: 4 }}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator
+            nestedScrollEnabled
+            contentContainerStyle={{ alignItems: "flex-end", gap: 3, paddingTop: 4, paddingBottom: 2 }}
+          >
             {metrics.weekdayTotals.map((amount, index) => {
               const highest = Math.max(...metrics.weekdayTotals);
               const selected = weekdayIndex === index;
@@ -175,16 +181,17 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={`${weekdays[index]}, ${formatCurrency(amount)} spent`}
-                style={{ flexGrow: 1, flexBasis: 44, minWidth: 44, minHeight: 88, alignItems: "center", justifyContent: "flex-end", gap: 7, paddingHorizontal: 1, opacity: weekdayIndex === null || selected ? 1 : 0.55 }}
+                style={{ width: 44, minWidth: 44, minHeight: 88, alignItems: "center", justifyContent: "flex-end", gap: 7, paddingHorizontal: 1, opacity: weekdayIndex === null || selected ? 1 : 0.55 }}
               >
                 <View style={{ height: 67, width: "100%", justifyContent: "flex-end", alignItems: "center" }}>
                   <Animated.View layout={graphLayout} style={{ width: 18, height, borderRadius: 7, backgroundColor: selected ? theme.colors.primary : amount > 0 ? theme.colors.secondary : theme.colors.border }} />
                 </View>
-                <Text style={{ color: selected ? theme.colors.text : theme.colors.textSecondary, fontSize: 10, fontWeight: selected ? "700" : "500" }}>{weekdayLabels[index]}</Text>
+                <Text style={{ color: selected ? theme.colors.text : theme.colors.textSecondary, fontSize: 12, fontWeight: selected ? "700" : "500" }}>{weekdayLabels[index]}</Text>
               </Pressable>;
             })}
           </ScrollView>
-          <Animated.Text key={`weekday-${weekdayIndex}`} entering={detailEntrance} accessibilityLiveRegion="polite" style={{ color: theme.colors.textSecondary, fontSize: 11 }}>
+          {windowWidth < 390 && <Text style={{ ...subtitle, textAlign: "right" }}>Swipe horizontally to see all seven days.</Text>}
+          <Animated.Text key={`weekday-${weekdayIndex}`} entering={detailEntrance} accessibilityLiveRegion="polite" style={{ color: theme.colors.textSecondary, fontSize: 12 }}>
             {weekdayIndex === null
               ? metrics.expense > 0
                 ? `Highest total: ${weekdays[metrics.weekdayTotals.indexOf(Math.max(...metrics.weekdayTotals))]} · tap any day for its exact total.`
@@ -218,7 +225,7 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
             </View>
             <View style={{ alignItems: "flex-end", gap: 3 }}>
               <Text numberOfLines={1} style={{ color: theme.colors.text, fontSize: 12, fontWeight: "700" }}>{formatCurrency(merchant.total)}</Text>
-              <Text style={{ color: theme.colors.textSecondary, fontSize: 10 }}>{merchant.percentage.toFixed(1)}%</Text>
+              <Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>{merchant.percentage.toFixed(1)}%</Text>
             </View>
           </Pressable>;
         })}
@@ -235,7 +242,7 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
           <Text style={subtitle}>Top five · tap a category to see its transactions</Text>
         </View>
         <Pressable onPress={() => router.push("/transactions")} accessibilityRole="button" hitSlop={8} style={{ minHeight: 44, justifyContent: "center", paddingLeft: 8 }}>
-          <Text style={{ color: theme.colors.primary, fontSize: 11, fontWeight: "700" }}>View all</Text>
+          <Text style={{ color: theme.colors.primary, fontSize: 12, fontWeight: "700" }}>View all</Text>
         </Pressable>
       </View>
       <Text style={subtitle}>Categorized expenses only; totals may include balance adjustments.</Text>
@@ -249,16 +256,16 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
           style={{ minHeight: 52, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7, paddingHorizontal: 5, borderBottomWidth: index === Math.min(4, categories.length - 1) ? 0 : 1, borderBottomColor: theme.colors.border }}
         >
           <View style={{ width: 26, height: 26, borderRadius: 9, alignItems: "center", justifyContent: "center", backgroundColor: (category.category_color || theme.colors.primary) + "20" }}>
-            <Text style={{ color: category.category_color || theme.colors.primary, fontSize: 11, fontWeight: "700" }}>{index + 1}</Text>
+            <Text style={{ color: category.category_color || theme.colors.primary, fontSize: 12, fontWeight: "700" }}>{index + 1}</Text>
           </View>
           <Text numberOfLines={1} style={{ color: theme.colors.text, flex: 1, minWidth: 0, fontSize: 12, fontWeight: "600" }}>{category.category_name}</Text>
           <View style={{ alignItems: "flex-end", gap: 3 }}>
             <Text numberOfLines={1} style={{ color: theme.colors.text, fontSize: 12, fontWeight: "700" }}>{formatCurrency(category.total)}</Text>
-            <Text style={{ color: theme.colors.textSecondary, fontSize: 10 }}>{category.percentage.toFixed(1)}%</Text>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>{category.percentage.toFixed(1)}%</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={17} color={theme.colors.textSecondary} />
         </Pressable>)}
-        {categories[0] && <Text style={{ color: theme.colors.textSecondary, fontSize: 11, paddingTop: 3 }}>
+        {categories[0] && <Text style={{ color: theme.colors.textSecondary, fontSize: 12, paddingTop: 3 }}>
           {categories[0].category_name} is your largest category at {categories[0].percentage.toFixed(1)}% of recorded spending.
         </Text>}
       </View> : <Text style={{ ...subtitle, textAlign: "center", paddingVertical: 10 }}>No spending in this period yet.</Text>}
@@ -310,7 +317,7 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
             </Svg>
           </Pressable>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={{ color: theme.colors.textSecondary, fontSize: 10 }}>Largest share</Text>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>Largest share</Text>
             <Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "700" }}>{dominantNws?.label}</Text>
             <Text style={{ color: dominantNws?.color, fontSize: 12, fontWeight: "700" }}>
               {dominantNws ? `${formatCurrency(dominantNws.value)} · ${(dominantNws.value / nwsTotal * 100).toFixed(1)}%` : ""}
@@ -332,10 +339,10 @@ export function AnalyticsInsights({ userId, rangeStart, rangeEnd, rangeDays, mer
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
               <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: part.color }} />
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, color: theme.colors.textSecondary, fontSize: 10, fontWeight: "600" }}>{part.label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, color: theme.colors.textSecondary, fontSize: 12, fontWeight: "600" }}>{part.label}</Text>
             </View>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={{ color: theme.colors.text, fontSize: 12, fontWeight: "700" }}>{formatCurrency(part.value)}</Text>
-            <Text style={{ color: theme.colors.textSecondary, fontSize: 10 }}>{percentage.toFixed(1)}%</Text>
+            <Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>{percentage.toFixed(1)}%</Text>
           </Pressable>;
         })}
       </View>
