@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { mockDataClient } from '../lib/mockDataClient';
 import { NWS_DISPLAY } from '../utils/nwsClassification';
+import { groupTransactionsByTag } from '../utils/tagTransactions';
 
 export interface Tag {
     id: string;
@@ -29,9 +30,59 @@ export const SYSTEM_TAG_DEFINITIONS = [
     { name: 'Savings', color: NWS_DISPLAY.savings.color },
 ];
 
+async function getTransactionsForTags(tagIds: string[]) {
+    const { data: links, error: linksError } = await mockDataClient
+        .from('transaction_tags')
+        .select('transaction_id, tag_id')
+        .in('tag_id', tagIds);
+    if (linksError) throw linksError;
+
+    const select = `
+        *,
+        categories!transactions_category_id_fkey (name, icon, color, parent:parent_id(name)),
+        accounts!transactions_account_id_fkey (name)
+    `;
+    const { data: legacy, error: legacyError } = await mockDataClient
+        .from('transactions').select(select).in('tag_id', tagIds);
+    if (legacyError) throw legacyError;
+
+    const transactionIds = [...new Set((links || []).map(link => link.transaction_id))];
+    let linked: typeof legacy = [];
+    if (transactionIds.length > 0) {
+        const result = await mockDataClient.from('transactions').select(select).in('id', transactionIds);
+        if (result.error) throw result.error;
+        linked = result.data;
+    }
+
+    const transactions = [...(legacy || []), ...(linked || [])].map(t => ({
+        ...t,
+        category_name: t.categories?.parent
+            ? `${t.categories.parent.name} > ${t.categories.name}`
+            : t.categories?.name,
+        category_icon: t.categories?.icon,
+        category_color: t.categories?.color,
+        account_name: t.accounts?.name,
+    }));
+    return groupTransactionsByTag(transactions, links || [], tagIds);
+}
+
 export const useTags = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const getTransactionTags = useCallback(async (transactionId: string, legacyTagId?: string): Promise<Tag[]> => {
+        const { data: links, error: linksError } = await mockDataClient
+            .from('transaction_tags')
+            .select('tag_id')
+            .eq('transaction_id', transactionId);
+        if (linksError) throw linksError;
+        const ids = [...new Set([...(links || []).map(link => link.tag_id), ...(legacyTagId ? [legacyTagId] : [])])];
+        if (ids.length === 0) return [];
+        const { data: tags, error: tagsError } = await mockDataClient.from('tags').select('*').in('id', ids);
+        if (tagsError) throw tagsError;
+        if (!tags || tags.length !== ids.length) throw new Error('Some linked tags could not be found');
+        return tags as Tag[];
+    }, []);
 
     const getTagsByUser = useCallback(async (userId: string) => {
         setLoading(true);
@@ -189,27 +240,8 @@ export const useTags = () => {
             if (tagError) throw tagError;
             if (!tag) return null;
 
-            const { data: txs, error: txsError } = await mockDataClient
-                .from('transactions')
-                .select(`
-                    *,
-                    categories!transactions_category_id_fkey (name, icon, color, parent:parent_id(name)),
-                    accounts!transactions_account_id_fkey (name)
-                `)
-                .eq('tag_id', tagId)
-                .order('date', { ascending: false });
-
-            if (txsError) throw txsError;
-
-            const formattedTxs = (txs || []).map((t: any) => ({
-                ...t,
-                category_name: t.categories?.parent
-                    ? `${t.categories.parent.name} > ${t.categories.name}`
-                    : t.categories?.name,
-                category_icon: t.categories?.icon,
-                category_color: t.categories?.color,
-                account_name: t.accounts?.name,
-            }));
+            const txMap = await getTransactionsForTags([tagId]);
+            const formattedTxs = txMap.get(tagId) || [];
 
             const spent = formattedTxs
                 .filter((t) => t.type === 'expense')
@@ -240,28 +272,10 @@ export const useTags = () => {
             if (tagsError) throw tagsError;
             if (!tags || tags.length === 0) return [];
 
-            const { data: txs, error: txsError } = await mockDataClient
-                .from('transactions')
-                .select('tag_id, amount, type, name, date, categories!transactions_category_id_fkey(name, icon, color), accounts!transactions_account_id_fkey(name)')
-                .in('tag_id', tags.map(t => t.id))
-                .order('date', { ascending: false });
-
-            if (txsError) throw txsError;
-
-            const txMap: Record<string, any[]> = {};
-            (txs || []).forEach((t: any) => {
-                if (!txMap[t.tag_id]) txMap[t.tag_id] = [];
-                txMap[t.tag_id].push({
-                    ...t,
-                    category_name: t.categories?.name,
-                    category_icon: t.categories?.icon,
-                    category_color: t.categories?.color,
-                    account_name: t.accounts?.name,
-                });
-            });
+            const txMap = await getTransactionsForTags(tags.map(t => t.id));
 
             return tags.map((tag) => {
-                const tagTxs = txMap[tag.id] || [];
+                const tagTxs = txMap.get(tag.id) || [];
                 const spent = tagTxs
                     .filter((t: any) => t.type === 'expense')
                     .reduce((sum: number, t: any) => sum + t.amount, 0);
@@ -290,6 +304,7 @@ export const useTags = () => {
 
     return {
         getTagsByUser,
+        getTransactionTags,
         addTag,
         updateTag,
         deleteTag,

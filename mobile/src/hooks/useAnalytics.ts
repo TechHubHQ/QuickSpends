@@ -4,6 +4,7 @@ import {
   isSameDay,
   startOfMonth,
   subDays,
+  subMonths,
 } from "date-fns";
 import { useCallback, useMemo, useState } from "react";
 import { mockDataClient } from "../lib/mockDataClient";
@@ -23,6 +24,17 @@ export interface CashFlowData {
   fullDate: string;
   income: number;
   expense: number;
+}
+
+function isReconciliation(transaction: {
+  name?: string | null;
+  category?: { name?: string | null; parent?: { name?: string | null } | null } | null;
+}) {
+  const name = transaction.name?.toLowerCase() || "";
+  const category = transaction.category?.name?.toLowerCase() || "";
+  const parent = transaction.category?.parent?.name?.toLowerCase() || "";
+  return name.includes("balance correction") || name.includes("opening balance") ||
+    [category, parent].some((value) => value.includes("adjustment") || value.includes("reconciliation") || value.includes("opening balance"));
 }
 
 export interface BudgetPerformance {
@@ -267,11 +279,11 @@ export const useAnalytics = () => {
         while (curr > start && iterations < MAX_ITERATIONS) {
           iterations++;
 
-          const prevDate = new Date(curr);
+          let prevDate = new Date(curr);
 
           // Determine previous date based on interval
           if (intervalType === "monthly") {
-            prevDate.setMonth(curr.getMonth() - 1);
+            prevDate = subMonths(curr, 1);
           } else if (intervalType === "weekly") {
             prevDate.setDate(curr.getDate() - 7);
           } else {
@@ -486,7 +498,7 @@ export const useAnalytics = () => {
     async (userId: string, options?: DateRangeOptions) => {
       setLoading(true);
       try {
-        const { start, end, startISO, endISO, days } = getRangeBounds(options);
+        const { startISO, endISO, days } = getRangeBounds(options);
 
         const { data: transactions, error } = await mockDataClient
           .from("transactions")
@@ -517,8 +529,8 @@ export const useAnalytics = () => {
           // For monthly, we want points at month starts or similar?
           // Or just iterate standard months between start and end.
           // Let's use startOfMonth for standard buckets.
-          let curr = startOfMonth(new Date(start));
-          const endMonth = startOfMonth(new Date(end));
+          let curr = startOfMonth(new Date(startISO));
+          const endMonth = startOfMonth(new Date(endISO));
           while (curr <= endMonth) {
             intervals.push(new Date(curr));
             curr.setMonth(curr.getMonth() + 1);
@@ -534,13 +546,13 @@ export const useAnalytics = () => {
         } else if (intervalType === "weekly") {
           // Iterate by weeks?
           // Simplest is generic bucket approach.
-          let curr = new Date(start);
-          while (curr <= end) {
+          let curr = new Date(startISO);
+          while (curr <= new Date(endISO)) {
             intervals.push(new Date(curr));
             curr.setDate(curr.getDate() + 7);
           }
         } else {
-          intervals = eachDayOfInterval({ start, end });
+          intervals = eachDayOfInterval({ start: new Date(startISO), end: new Date(endISO) });
         }
 
         // If we use standard intervals, we need to map transactions to them.
@@ -572,8 +584,8 @@ export const useAnalytics = () => {
             bucketEnd = bucketStart; // Daily is same day
           }
 
-          // Clamp bucketEnd to global end?
-          if (bucketEnd > end) bucketEnd = end;
+          bucketEnd.setHours(23, 59, 59, 999);
+          if (bucketEnd > new Date(endISO)) bucketEnd = new Date(endISO);
 
           // Filter txns in this bucket
           const bucketTxns = (transactions || []).filter((t: any) => {
@@ -590,23 +602,7 @@ export const useAnalytics = () => {
           let expense = 0;
 
           bucketTxns.forEach((t: any) => {
-            // Filter reconciliations
-            const cat = t.category as any;
-            const catName = cat?.name?.toLowerCase() || "";
-            const parentName = cat?.parent?.name?.toLowerCase() || "";
-            const txName = t.name?.toLowerCase() || "";
-
-            const isReconciliation =
-              txName.includes("balance correction") ||
-              txName.includes("opening balance") ||
-              catName.includes("adjustment") ||
-              catName.includes("reconciliation") ||
-              catName.includes("opening balance") ||
-              parentName.includes("adjustment") ||
-              parentName.includes("reconciliation") ||
-              parentName.includes("opening balance");
-
-            if (isReconciliation) return;
+            if (isReconciliation(t)) return;
 
             if (t.type === "income") income += t.amount;
             if (t.type === "expense") expense += t.amount;
@@ -642,11 +638,11 @@ export const useAnalytics = () => {
     [],
   );
 
-  const getDailyCashFlowForMonth = useCallback(
-    async (userId: string, year: number, month: number) => {
+  const getDailyCashFlowForRange = useCallback(
+    async (userId: string, rangeStart: Date, rangeEnd: Date) => {
       try {
-        const start = new Date(year, month, 1);
-        const end = new Date(year, month + 1, 0);
+        const start = new Date(rangeStart);
+        const end = new Date(rangeEnd);
         start.setHours(0, 0, 0, 0);
         end.setHours(23, 59, 59, 999);
 
@@ -662,50 +658,26 @@ export const useAnalytics = () => {
         if (error) throw error;
 
         const days = eachDayOfInterval({ start, end });
-        const history: CashFlowData[] = [];
+        const history: CashFlowData[] = days.map((day) => ({
+          date: format(day, "dd"),
+          fullDate: day.toISOString(),
+          income: 0,
+          expense: 0,
+        }));
+        const byDay = new Map(history.map((day) => [format(new Date(day.fullDate), "yyyy-MM-dd"), day]));
 
-        for (const day of days) {
-          const dayTxns = (transactions || []).filter((t: any) =>
-            isSameDay(new Date(t.date), day),
-          );
-
-          let income = 0;
-          let expense = 0;
-
-          dayTxns.forEach((t: any) => {
-            const cat = t.category as any;
-            const catName = cat?.name?.toLowerCase() || "";
-            const parentName = cat?.parent?.name?.toLowerCase() || "";
-            const txName = t.name?.toLowerCase() || "";
-
-            const isReconciliation =
-              txName.includes("balance correction") ||
-              txName.includes("opening balance") ||
-              catName.includes("adjustment") ||
-              catName.includes("reconciliation") ||
-              catName.includes("opening balance") ||
-              parentName.includes("adjustment") ||
-              parentName.includes("reconciliation") ||
-              parentName.includes("opening balance");
-
-            if (isReconciliation) return;
-
-            if (t.type === "income") income += t.amount;
-            if (t.type === "expense") expense += t.amount;
-          });
-
-          history.push({
-            date: format(day, "dd"),
-            fullDate: day.toISOString(),
-            income,
-            expense,
-          });
-        }
+        (transactions || []).forEach((t: any) => {
+          if (isReconciliation(t)) return;
+          const day = byDay.get(format(new Date(t.date), "yyyy-MM-dd"));
+          if (!day) return;
+          if (t.type === "income") day.income += t.amount;
+          if (t.type === "expense") day.expense += t.amount;
+        });
 
         return history;
       } catch (err: any) {
         setError(err.message);
-        return [];
+        throw err;
       }
     },
     [],
@@ -1087,7 +1059,7 @@ export const useAnalytics = () => {
         const { startISO, endISO } = getRangeBounds(options);
         const { data, error } = await mockDataClient
           .from("transactions")
-          .select("name, amount")
+          .select("name, amount, category:categories!transactions_category_id_fkey(name, parent:parent_id(name))")
           .eq("user_id", userId)
           .eq("type", "expense")
           .gte("date", startISO)
@@ -1099,7 +1071,8 @@ export const useAnalytics = () => {
         let grandTotal = 0;
 
         (data || []).forEach((t: any) => {
-          const name = t.name.trim().split(" ")[0].split("-")[0].toUpperCase();
+          if (isReconciliation(t)) return;
+          const name = (typeof t.name === "string" ? t.name.trim().split(/\s+/)[0].split("-")[0].toUpperCase() : "") || "UNNAMED";
           const existing = merchantMap.get(name) || { total: 0, count: 0 };
           existing.total += t.amount;
           existing.count += 1;
@@ -1118,7 +1091,7 @@ export const useAnalytics = () => {
           .slice(0, 5);
       } catch (err: any) {
         setError(err.message);
-        return [];
+        throw err;
       } finally {
         setLoading(false);
       }
@@ -1358,7 +1331,7 @@ export const useAnalytics = () => {
       getNetWorth,
       getSpendingByCategory,
       getCashFlow,
-      getDailyCashFlowForMonth,
+      getDailyCashFlowForRange,
       getBudgetPerformance,
       getTripsAnalytics,
       getSpendingInsights,
@@ -1375,7 +1348,7 @@ export const useAnalytics = () => {
       getNetWorth,
       getSpendingByCategory,
       getCashFlow,
-      getDailyCashFlowForMonth,
+      getDailyCashFlowForRange,
       getBudgetPerformance,
       getTripsAnalytics,
       getSpendingInsights,

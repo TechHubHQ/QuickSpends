@@ -14,9 +14,11 @@ import {
   View,
 } from "react-native";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
+import { QSDetailTransactionRow } from "../components/QSDetailTransactionRow";
 import { QSHeader } from "../components/QSHeader";
 import { TagWithSpending, useTags } from "../hooks/useTags";
 import { useTheme } from "../theme/ThemeContext";
+import { getEventImageSource } from "../utils/eventImages";
 import { getSafeIconName } from "../utils/iconMapping";
 
 const { width } = Dimensions.get("window");
@@ -40,15 +42,6 @@ const EVENT_BG_COLORS: Record<string, [string, string]> = {
   festival: ["#55EFC4", "#00B894"],
   travel: ["#74B9FF", "#0984E3"],
   other: ["#6366F1", "#4F46E5"],
-};
-
-const EVENT_IMAGES: Record<string, string> = {
-  birthday: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800&q=80",
-  marriage: "https://images.unsplash.com/photo-1519741497674-611481863552?w=800&q=80",
-  anniversary: "https://images.unsplash.com/photo-1513200381563-0e4e8abaa40e?w=800&q=80",
-  festival: "https://images.unsplash.com/photo-1530023367847-a683933f4172?w=800&q=80",
-  travel: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80",
-  other: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&q=80",
 };
 
 export default function QSTagDetailsScreen() {
@@ -120,7 +113,7 @@ export default function QSTagDetailsScreen() {
   const countdown = getCountdown(tagData.event_date);
   const daysUntilEvent = tagData.event_date ? Math.ceil((new Date(tagData.event_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24)) : null;
   const isEvent = tagData.is_event;
-  const eventImage = isEvent ? (EVENT_IMAGES[tagData.event_type || "other"] || EVENT_IMAGES.other) : null;
+  const eventImage = isEvent ? getEventImageSource(tagData.event_type) : null;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -258,7 +251,13 @@ export default function QSTagDetailsScreen() {
                 No transactions linked to this {tagData.is_event ? "event" : "tag"}.
               </Text>
             ) : (
-              tagData.transactions.map((tx: any) => (
+              tagData.transactions.map((tx: any) => tagData.is_event ? (
+                <QSDetailTransactionRow
+                  key={tx.id}
+                  transaction={tx}
+                  onPress={() => router.push({ pathname: "/transaction-details", params: { transaction: JSON.stringify(tx) } })}
+                />
+              ) : (
                 <TouchableOpacity
                   key={tx.id}
                   style={[styles.txItem, { borderBottomColor: theme.colors.border }]}

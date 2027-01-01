@@ -24,14 +24,17 @@ import { QSTabbedSection } from "../components/QSTabbedSection";
 import { QSTransactionIndicators } from "../components/QSTransactionIndicators";
 import { useAuth } from "../context/AuthContext";
 import { useAccounts } from "../hooks/useAccounts";
-import { useBudgets } from "../hooks/useBudgets";
+import { Budget, useBudgets } from "../hooks/useBudgets";
 import { useNotifications } from "../hooks/useNotifications";
 import { useTransactions } from "../hooks/useTransactions";
 import { Trip, useTrips } from "../hooks/useTrips";
 import { useTags } from "../hooks/useTags";
 import { createStyles } from "../styles/QSHome.styles";
 import { useTheme } from "../theme/ThemeContext";
+import { getBudgetStatus } from "../utils/budgetPeriod";
+import { getEventImageSource } from "../utils/eventImages";
 import { getSafeIconName } from "../utils/iconMapping";
+import { getTripFallbackImage } from "../utils/tripImages";
 
 export default function QSHomeScreen() {
   const router = useRouter();
@@ -62,7 +65,7 @@ export default function QSHomeScreen() {
     percentage: 0,
     trend: "up" as "up" | "down",
   });
-  const [budgets, setBudgets] = useState<any[]>([]);
+  const [budgets, setBudgets] = useState<Budget[]>([]);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [accounts, setAccounts] = useState<any[]>([]); // Added accounts state
   const [transactions, setTransactions] = useState<any[]>([]);
@@ -345,23 +348,23 @@ export default function QSHomeScreen() {
           </LinearGradient>
         </Animated.View>
         {upiReviewCount > 0 && upiReviewCard}
-        <View style={[styles.sectionHeader, { paddingRight: 0, marginTop: 4, marginBottom: 6 }]}>
+        <View style={[styles.sectionHeader, { paddingRight: 0, marginTop: theme.spacing.m, marginBottom: 6 }]}>
           <QSTabbedSection
             tabs={HOME_TABS}
             activeTab={activeTab}
             onTabChange={(key) => setActiveTab(key as typeof activeTab)}
             variant="pill"
+            fillWidth
           />
           {activeTab === "budgets" && (
             <Pressable
-              onPress={() => router.push("/budget-creation")}
+              onPress={() => router.push("/budgets")}
               style={({ pressed }) => ({
-                backgroundColor: theme.colors.primary,
-                padding: 4, borderRadius: 12,
+                paddingHorizontal: 9, paddingVertical: 7, borderRadius: 12,
                 opacity: pressed ? 0.7 : 1,
               })}
             >
-              <MaterialCommunityIcons name="plus-circle-outline" size={20} color={theme.colors.onPrimary} />
+              <Text style={{ color: theme.colors.primary, fontSize: 12, fontWeight: "700" }}>See all</Text>
             </Pressable>
           )}
           {activeTab === "trips" && (
@@ -393,16 +396,24 @@ export default function QSHomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.budgetScroll}
-            snapToInterval={216}
+            snapToInterval={296}
             decelerationRate="fast"
           >
             {budgets.length > 0 ? (
               budgets.map((budget, index) => {
-                const percentage = Math.min(
-                  Math.round((budget.spent / budget.amount) * 100),
+                const percentage = Math.max(0, Math.min(
+                  budget.amount > 0 ? Math.floor((budget.spent / budget.amount) * 100) : 0,
                   100,
-                );
-                const remaining = budget.amount - budget.spent;
+                ));
+                const remaining = Math.max(0, budget.amount - budget.spent);
+                const categoryColor = budget.category_color || theme.colors.primary;
+                const status = getBudgetStatus(budget.amount, budget.spent);
+                const statusColor = status === "No budget" ? theme.colors.textSecondary
+                  : status === "Over budget" || status === "Limit reached" ? theme.colors.error
+                    : status === "Near limit" ? theme.colors.warning : theme.colors.success;
+                const periodLabel = budget.period === "yearly"
+                  ? `Yearly · ${new Date().getFullYear()}`
+                  : `Monthly · ${new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })}`;
 
                 return (
                   <Animated.View
@@ -419,6 +430,16 @@ export default function QSHomeScreen() {
                         });
                       }}
                     >
+                      <LinearGradient
+                        pointerEvents="none"
+                        colors={[`${categoryColor}22`, theme.colors.card]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.budgetBackground}
+                      />
+                      <View pointerEvents="none" style={styles.budgetWatermark}>
+                        <MaterialCommunityIcons name={getSafeIconName(budget.category_icon)} size={100} color={categoryColor} />
+                      </View>
                       <View
                         style={{
                           flexDirection: "row",
@@ -426,17 +447,22 @@ export default function QSHomeScreen() {
                           alignItems: "center",
                         }}
                       >
-                        <View
-                          style={[
-                            styles.budgetIconWrapper,
-                            { backgroundColor: budget.category_color + "20" },
-                          ]}
-                        >
-                          <MaterialCommunityIcons
-                            name={getSafeIconName(budget.category_icon)}
-                            size={20}
-                            color={budget.category_color}
-                          />
+                        <View style={styles.budgetHeaderLeft}>
+                          <View
+                            style={[
+                              styles.budgetIconWrapper,
+                              { backgroundColor: categoryColor + "20" },
+                            ]}
+                          >
+                            <MaterialCommunityIcons
+                              name={getSafeIconName(budget.category_icon)}
+                              size={20}
+                              color={categoryColor}
+                            />
+                          </View>
+                          <Text style={styles.budgetName} numberOfLines={2}>
+                            {budget.category_name}
+                          </Text>
                         </View>
                         <View style={styles.budgetPercentageWrapper}>
                           <Text style={styles.budgetPercentage}>
@@ -444,32 +470,29 @@ export default function QSHomeScreen() {
                           </Text>
                         </View>
                       </View>
-                      <View>
-                        <Text style={styles.budgetName}>
-                          {budget.category_name}
-                        </Text>
-                        <Text style={styles.budgetRemaining}>
-                          {formatCurrency(remaining)} remaining
-                        </Text>
+                      <View style={styles.budgetMeta}>
+                        <Text style={styles.budgetPeriod} numberOfLines={1}>{periodLabel}</Text>
+                        <View style={[styles.budgetStatus, { backgroundColor: `${statusColor}20` }]}>
+                          <Text style={[styles.budgetStatusText, { color: statusColor }]}>{status}</Text>
+                        </View>
                       </View>
-                      <View
-                        style={[
-                          styles.progressBarBackground,
-                          { backgroundColor: budget.category_color + "20" },
-                        ]}
-                      >
-                        <View
-                          style={[
-                            styles.progressBarFill,
-                            {
-                              backgroundColor:
-                                percentage > 100
-                                  ? theme.colors.error
-                                  : budget.category_color,
-                              width: `${Math.min(percentage, 100)}%`,
-                            },
-                          ]}
-                        />
+                      <View style={styles.tripFooter}>
+                        <Text style={[styles.tripAmount, { color: theme.colors.text }]} numberOfLines={1}>
+                          {budget.amount > 0 ? `${formatCurrency(remaining)} left` : "No budget"}
+                        </Text>
+                        <View style={styles.tripBudgetInfo}>
+                          <Text style={[styles.tripBudgetText, { color: theme.colors.textSecondary }]}>
+                            {formatCurrency(budget.spent)} / {formatCurrency(budget.amount)}
+                          </Text>
+                          <View style={[styles.tripProgressBar, { backgroundColor: categoryColor + "20" }]}>
+                            <View
+                              style={[
+                                styles.tripProgressBarFill,
+                                { backgroundColor: categoryColor, width: `${percentage}%` },
+                              ]}
+                            />
+                          </View>
+                        </View>
                       </View>
                     </Pressable>
                   </Animated.View>
@@ -479,7 +502,7 @@ export default function QSHomeScreen() {
               <View
                 style={[
                   styles.budgetCard,
-                  { width: 300, justifyContent: "center" },
+                  { justifyContent: "center" },
                 ]}
               >
                 <Text style={[styles.budgetName, { textAlign: "center" }]}>
@@ -499,7 +522,7 @@ export default function QSHomeScreen() {
             {trips.length > 0 ? (
               trips.map((trip, index) => {
                 const percentage = Math.min(
-                  Math.round((trip.totalSpent / trip.budget) * 100),
+                  trip.budget > 0 ? Math.round((trip.totalSpent / trip.budget) * 100) : 0,
                   100,
                 );
                 const isActive = trip.status === "active";
@@ -524,7 +547,7 @@ export default function QSHomeScreen() {
                       }}
                     >
                       <Image
-                        source={trip.image}
+                        source={trip.image ? { uri: trip.image } : getTripFallbackImage(trip.id)}
                         style={styles.tripImage}
                         contentFit="cover"
                         transition={300}
@@ -586,13 +609,12 @@ export default function QSHomeScreen() {
                         </View>
 
                         <View style={styles.tripFooter}>
-                          <Text style={styles.tripAmount}>
-                            {formatCurrency(trip.totalSpent)}
+                          <Text style={styles.tripAmount} numberOfLines={1}>
+                            {trip.budget > 0 ? `${formatCurrency(Math.max(0, trip.budget - trip.totalSpent))} left` : "No budget"}
                           </Text>
                           <View style={styles.tripBudgetInfo}>
                             <Text style={styles.tripBudgetText}>
-                              {formatCurrency(trip.totalSpent)} /{" "}
-                              {formatCurrency(trip.budget)}
+                              {formatCurrency(trip.totalSpent)} / {formatCurrency(trip.budget)}
                             </Text>
                             <View style={styles.tripProgressBar}>
                               <View
@@ -613,7 +635,7 @@ export default function QSHomeScreen() {
               <View
                 style={[
                   styles.tripCard,
-                  { width: 300, justifyContent: "center" },
+                  { justifyContent: "center" },
                 ]}
               >
                 <Text
@@ -632,7 +654,7 @@ export default function QSHomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.eventsScroll}
-            snapToInterval={200}
+            snapToInterval={296}
             decelerationRate="fast"
           >
             {activeEvents.length > 0 ? (
@@ -669,50 +691,58 @@ export default function QSHomeScreen() {
                         // @ts-ignore
                         onPress={() => router.push({ pathname: `/tag-details/[id]`, params: { id: event.id } })}
                       >
-                        <View style={styles.eventCardTop}>
-                          <View style={[styles.eventIconBox, { backgroundColor: `${eventAccent}18` }]}>
-                            <MaterialCommunityIcons name={eventIcon as any} size={22} color={eventAccent} />
+                        <Image
+                          source={getEventImageSource(event.event_type)}
+                          style={styles.eventCardImage}
+                          contentFit="cover"
+                          transition={300}
+                        />
+                        <View style={styles.tripOverlay}>
+                          <View style={styles.tripHeader}>
+                            <View style={styles.tripHeaderLeft}>
+                              <View style={[styles.tripTypeIcon, { backgroundColor: `${eventAccent}AA` }]}>
+                                <MaterialCommunityIcons name={eventIcon as any} size={14} color="#FFFFFF" />
+                              </View>
+                              <View style={{ flex: 1 }}>
+                                <Text style={styles.tripName} numberOfLines={1}>{event.name}</Text>
+                                <Text style={styles.tripDate}>
+                                  {(event.event_type || "Event")} · {new Date(event.event_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                                </Text>
+                              </View>
+                            </View>
+                            <View style={[styles.tripStatusBadge, { borderColor: eventAccent, backgroundColor: `${eventAccent}33` }]}>
+                              <Text style={[styles.tripStatusText, { color: "#FFFFFF" }]}>
+                                {daysLeft > 0 ? `${daysLeft}d left` : daysLeft === 0 ? "Today!" : "Past"}
+                              </Text>
+                            </View>
                           </View>
-                          <View style={[styles.eventTypeBadge, { backgroundColor: `${eventAccent}15` }]}>
-                            <Text style={[styles.eventTypeBadgeText, { color: eventAccent }]}>
-                              {event.event_type || 'event'}
+                          <View style={styles.tripFooter}>
+                            <Text style={styles.tripAmount} numberOfLines={1}>
+                              {event.budget > 0 ? `${formatCurrency(Math.max(0, event.budget - event.spent))} left` : "No budget"}
                             </Text>
+                            {event.budget > 0 && (
+                              <View style={styles.tripBudgetInfo}>
+                                <Text style={styles.tripBudgetText}>
+                                  {formatCurrency(event.spent)} / {formatCurrency(event.budget)}
+                                </Text>
+                                <View style={styles.tripProgressBar}>
+                                  <View
+                                    style={[
+                                      styles.tripProgressBarFill,
+                                      { width: `${progressPercent}%`, backgroundColor: eventAccent },
+                                    ]}
+                                  />
+                                </View>
+                              </View>
+                            )}
                           </View>
-                        </View>
-                        <Text style={styles.eventCardName} numberOfLines={1}>{event.name}</Text>
-                        <View style={styles.eventCardDateRow}>
-                          <MaterialCommunityIcons name="calendar-outline" size={12} color={theme.colors.textSecondary} />
-                          <Text style={styles.eventCardDate}>
-                            {new Date(event.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                          </Text>
-                        </View>
-                        {event.budget > 0 && (
-                          <View style={styles.eventBudgetSection}>
-                            <View style={styles.eventBudgetBar}>
-                              <View style={[styles.eventBudgetBarFill, { width: `${Math.min(progressPercent, 100)}%`, backgroundColor: eventAccent }]} />
-                            </View>
-                            <View style={styles.eventBudgetRow}>
-                              <Text style={styles.eventBudgetSpent}>₹{event.spent.toLocaleString('en-IN')}</Text>
-                              <Text style={styles.eventBudgetTotal}>/ ₹{event.budget.toLocaleString('en-IN')}</Text>
-                            </View>
-                          </View>
-                        )}
-                        <View style={[styles.eventDaysBadge, { backgroundColor: daysLeft <= 0 ? `${theme.colors.error}15` : `${theme.colors.primary}10` }]}>
-                          <MaterialCommunityIcons
-                            name={daysLeft > 0 ? 'clock-outline' : daysLeft === 0 ? 'bell-ring' : 'check-circle-outline'}
-                            size={12}
-                            color={daysLeft <= 0 ? theme.colors.error : theme.colors.primary}
-                          />
-                          <Text style={[styles.eventDaysText, { color: daysLeft <= 0 ? theme.colors.error : theme.colors.primary }]}>
-                            {daysLeft > 0 ? `${daysLeft}d left` : daysLeft === 0 ? 'Today!' : 'Past'}
-                          </Text>
                         </View>
                       </Pressable>
                     </Animated.View>
                   );
                 })
             ) : (
-              <View style={[styles.budgetCard, { width: 220, justifyContent: 'center', alignItems: 'center' }]}>
+              <View style={[styles.budgetCard, { width: 280, height: 160, justifyContent: 'center', alignItems: 'center' }]}>
                 <MaterialCommunityIcons name="calendar-star" size={32} color={theme.colors.textTertiary} />
                 <Text style={[styles.budgetName, { textAlign: 'center', marginTop: 12 }]}>No active events</Text>
                 <Text style={[styles.budgetRemaining, { textAlign: 'center', marginTop: 4 }]}>Tap + to create one</Text>

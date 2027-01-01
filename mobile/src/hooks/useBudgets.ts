@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { mockDataClient } from '../lib/mockDataClient';
+import { getBudgetPeriodBounds } from '../utils/budgetPeriod';
 
 export interface Budget {
     id: string;
@@ -32,19 +33,18 @@ export const useBudgets = () => {
 
             if (budgetsError) throw budgetsError;
 
-            // 2. Get current month start date
             const now = new Date();
-            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
 
-            // 3. For each budget, calculate spending
             const budgetsWithSpending = await Promise.all((budgets || []).map(async (budget: any) => {
+                const { start, end } = getBudgetPeriodBounds(budget.period, now);
                 const { data: spendingData, error: spendingError } = await mockDataClient
                     .from('transactions')
                     .select('amount', { count: 'exact' })
                     .eq('user_id', userId)
                     .eq('category_id', budget.category_id)
                     .eq('type', 'expense')
-                    .gte('date', startOfMonth);
+                    .gte('date', start.toISOString())
+                    .lt('date', end.toISOString());
 
                 if (spendingError) throw spendingError;
 
@@ -120,9 +120,7 @@ export const useBudgets = () => {
 
             if (budgetError || !budget) return null;
 
-            // Simple spending calc for current month
-            const now = new Date();
-            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+            const { start, end } = getBudgetPeriodBounds(budget.period, new Date());
 
             const { data: spendingData, error: spendingError } = await mockDataClient
                 .from('transactions')
@@ -130,7 +128,8 @@ export const useBudgets = () => {
                 .eq('user_id', budget.user_id)
                 .eq('category_id', budget.category_id)
                 .eq('type', 'expense')
-                .gte('date', startOfMonth);
+                .gte('date', start.toISOString())
+                .lt('date', end.toISOString());
 
             if (spendingError) throw spendingError;
 

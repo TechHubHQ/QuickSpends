@@ -14,6 +14,7 @@ interface QSTabbedSectionProps {
   activeTab: string;
   onTabChange: (key: string) => void;
   variant?: "underline" | "pill" | "segmented";
+  fillWidth?: boolean;
 }
 
 export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
@@ -21,6 +22,7 @@ export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
   activeTab,
   onTabChange,
   variant = "underline",
+  fillWidth = false,
 }) => {
   const { theme } = useTheme();
   if (variant === "segmented") {
@@ -77,6 +79,7 @@ export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
         flexDirection: "row",
         paddingHorizontal: isPill ? 0 : theme.spacing.m,
         gap: isPill ? theme.spacing.s : theme.spacing.xs,
+        ...(isPill && fillWidth ? { flexGrow: 1 } : {}),
       }}
       style={[
         { flex: 1, minWidth: 0 },
@@ -94,7 +97,7 @@ export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
             onPress={() => onTabChange(tab.key)}
             style={isPill ? {
               paddingVertical: theme.spacing.xs + 2,
-              paddingHorizontal: theme.spacing.s + 4,
+              paddingHorizontal: fillWidth ? 4 : theme.spacing.s + 4,
               borderRadius: 16,
               backgroundColor: isActive ? `${theme.colors.primary}15` : "transparent",
               borderWidth: 1,
@@ -103,6 +106,7 @@ export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
               flexDirection: "row",
               alignItems: "center",
               gap: 6,
+              ...(fillWidth ? { flex: 1, justifyContent: "center", minHeight: 44 } : {}),
             } : {
               paddingVertical: theme.spacing.m,
               paddingHorizontal: theme.spacing.m,
@@ -116,7 +120,7 @@ export const QSTabbedSection: React.FC<QSTabbedSectionProps> = ({
           >
             <Text
               style={isPill ? {
-                fontSize: 13,
+                fontSize: fillWidth ? 15 : 13,
                 fontWeight: isActive ? "700" : "500",
                 color: isActive ? theme.colors.primary : theme.colors.textTertiary,
               } : {

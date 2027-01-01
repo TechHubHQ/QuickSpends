@@ -162,7 +162,7 @@ export const useTrips = () => {
                 endDate: trip.end_date,
                 totalSpent: Math.abs(totalSpent),
                 budget: trip.budget_amount || 0,
-                image: trip.image_url || 'https://loremflickr.com/800/600/travel,landscape',
+                image: trip.image_url || '',
                 currency: trip.base_currency || 'INR',
                 status,
                 locations: trip.locations ? JSON.parse(trip.locations) : [],

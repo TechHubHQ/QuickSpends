@@ -191,46 +191,6 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         backgroundColor: 'transparent',
         gap: 2,
     },
-    transactionItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingVertical: theme.spacing.s,
-        paddingHorizontal: theme.spacing.xs,
-    },
-    transactionLeft: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: theme.spacing.s + 4,
-        marginRight: 10, // Add some spacing from the amount
-    },
-    transactionIconBox: {
-        width: 40,
-        height: 40,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    transactionInfo: {
-        gap: 2,
-        flex: 1,
-        minWidth: 0,
-    },
-    transactionName: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: theme.colors.text,
-    },
-    transactionDate: {
-        fontSize: 11,
-        color: theme.colors.textSecondary,
-    },
-    transactionAmount: {
-        fontSize: 14,
-        fontWeight: '700',
-        color: theme.colors.error,
-    },
     fab: {
         position: 'absolute',
         bottom: 30,

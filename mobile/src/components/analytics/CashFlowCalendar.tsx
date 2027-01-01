@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { format as dateFnsFormat } from "date-fns";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { format as dateFnsFormat, startOfMonth } from "date-fns";
+import { useCallback, useMemo } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -19,84 +19,59 @@ interface DayData {
 interface CashFlowCalendarProps {
   monthData: { date: string; fullDate: string; income: number; expense: number }[];
   loading?: boolean;
-  onMonthChange: (year: number, month: number) => void;
-  onDayPress: (fullDate: string) => void;
+  error?: boolean;
+  currentMonth: Date;
+  onMonthChange: (month: Date) => void;
+  rangeStart: Date;
+  rangeEnd: Date;
 }
 
 export const CashFlowCalendar = ({
   monthData,
   loading,
+  error,
+  currentMonth,
   onMonthChange,
-  onDayPress,
+  rangeStart,
+  rangeEnd,
 }: CashFlowCalendarProps) => {
   const { theme } = useTheme();
-  const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const dataMap = useMemo(() => {
     const map: Record<string, DayData> = {};
     for (const d of monthData) {
       const key = dateFnsFormat(new Date(d.fullDate), "yyyy-MM-dd");
-      if (d.income > 0 || d.expense > 0) {
-        map[key] = { income: d.income, expense: d.expense };
-      }
+      map[key] = { income: d.income, expense: d.expense };
     }
     return map;
   }, [monthData]);
 
-  const totals = useMemo(() => {
-    let income = 0;
-    let expense = 0;
-    for (const d of monthData) {
-      income += d.income;
-      expense += d.expense;
-    }
-    return { income, expense, net: income - expense };
-  }, [monthData]);
-
-  useEffect(() => {
-    onMonthChange(
-      currentMonth.getFullYear(),
-      currentMonth.getMonth(),
-    );
-  }, [currentMonth]);
-
   const goToPrevMonth = () =>
-    setCurrentMonth(
-      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1),
-    );
+    onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
 
   const goToNextMonth = () =>
-    setCurrentMonth(
-      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1),
-    );
+    onMonthChange(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
 
   const monthLabel = dateFnsFormat(currentMonth, "MMMM yyyy");
-
-  const markedDates = useMemo(() => {
-    const marks: Record<string, any> = {};
-    for (const key of Object.keys(dataMap)) {
-      marks[key] = { marked: true };
-    }
-    return marks;
-  }, [dataMap]);
+  const canGoBack = currentMonth > startOfMonth(rangeStart);
+  const canGoForward = currentMonth < startOfMonth(rangeEnd);
+  const firstDay = dateFnsFormat(rangeStart, "yyyy-MM-dd");
+  const lastDay = dateFnsFormat(rangeEnd, "yyyy-MM-dd");
 
   const renderDay = useCallback(
-    ({ date, state }: { date: DateData; state?: string }) => {
+    ({ date, state }: { date?: DateData; state?: string }) => {
+      if (!date) return null;
       const data = dataMap[date.dateString];
       const isToday = state === "today";
-      const isDisabled = state === "disabled";
+      const isDisabled = date.dateString < firstDay || date.dateString > lastDay;
 
       return (
-        <Pressable
-          onPress={() => {
-            if (!isDisabled && data) {
-              const d = new Date(date.year, date.month - 1, date.day);
-              onDayPress(d.toISOString());
-            }
-          }}
+        <View
+          accessible
+          accessibilityLabel={isDisabled ? `${dateFnsFormat(new Date(date.year, date.month - 1, date.day), "MMMM d")}, outside selected period` : `${dateFnsFormat(new Date(date.year, date.month - 1, date.day), "MMMM d")}, income ${formatCurrency(data?.income ?? 0)}, expense ${formatCurrency(data?.expense ?? 0)}`}
           style={{
             width: "100%",
-            aspectRatio: 1,
+            minHeight: 44,
             justifyContent: "flex-start",
             alignItems: "center",
             paddingTop: 2,
@@ -116,61 +91,52 @@ export const CashFlowCalendar = ({
             {date.day}
           </Text>
           {data && (
-            <View style={{ alignItems: "center", gap: 0 }}>
-              {data.income > 0 && (
-                <Text
-                  style={{
-                    fontSize: 8,
-                    fontWeight: "700",
-                    color: theme.colors.success,
-                    lineHeight: 10,
-                  }}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  +{formatCurrency(data.income)}
-                </Text>
-              )}
-              {data.expense > 0 && (
-                <Text
-                  style={{
-                    fontSize: 8,
-                    fontWeight: "700",
-                    color: theme.colors.error,
-                    lineHeight: 10,
-                  }}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  -{formatCurrency(data.expense)}
-                </Text>
-              )}
+            <View style={{ width: "100%", alignItems: "center", gap: 0 }}>
+              <Text
+                style={{
+                  fontSize: 8,
+                  fontWeight: "700",
+                  color: theme.colors.success,
+                  lineHeight: 10,
+                }}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                +{formatCurrency(data.income)}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 8,
+                  fontWeight: "700",
+                  color: theme.colors.error,
+                  lineHeight: 10,
+                }}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                -{formatCurrency(data.expense)}
+              </Text>
             </View>
           )}
-        </Pressable>
+        </View>
       );
     },
-    [dataMap, theme, onDayPress],
+    [dataMap, theme, firstDay, lastDay],
   );
 
   return (
     <View
       style={{
-        marginHorizontal: 16,
-        marginBottom: 16,
         padding: 16,
-        borderRadius: 24,
-        backgroundColor: theme.colors.card,
+        borderRadius: 20,
+        backgroundColor: theme.colors.surface,
         borderWidth: 1,
-        borderColor: `${theme.colors.border}60`,
-        ...theme.shadows?.small,
+        borderColor: theme.colors.border,
       }}
     >
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
+          gap: 10,
           marginBottom: 12,
         }}
       >
@@ -181,14 +147,18 @@ export const CashFlowCalendar = ({
             color: theme.colors.text,
           }}
         >
-          Calendar
+          Cash flow calendar
         </Text>
 
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 }}>
           <Pressable
             onPress={goToPrevMonth}
+            disabled={!canGoBack}
+            accessibilityRole="button"
+            accessibilityLabel="Previous month"
+            accessibilityState={{ disabled: !canGoBack }}
             style={({ pressed }) => ({
-              opacity: pressed ? 0.6 : 1,
+              opacity: !canGoBack ? 0.35 : pressed ? 0.6 : 1,
               padding: 6,
               backgroundColor: theme.colors.backgroundSecondary,
               borderRadius: 8,
@@ -215,8 +185,12 @@ export const CashFlowCalendar = ({
 
           <Pressable
             onPress={goToNextMonth}
+            disabled={!canGoForward}
+            accessibilityRole="button"
+            accessibilityLabel="Next month"
+            accessibilityState={{ disabled: !canGoForward }}
             style={({ pressed }) => ({
-              opacity: pressed ? 0.6 : 1,
+              opacity: !canGoForward ? 0.35 : pressed ? 0.6 : 1,
               padding: 6,
               backgroundColor: theme.colors.backgroundSecondary,
               borderRadius: 8,
@@ -235,42 +209,29 @@ export const CashFlowCalendar = ({
         <View style={{ height: 260, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator size="small" color={theme.colors.primary} />
         </View>
+      ) : error ? (
+        <Text style={{ color: theme.colors.textSecondary, textAlign: "center", paddingVertical: 24 }}>Calendar unavailable. Retry above.</Text>
       ) : (
         <Calendar
-          current={dateFnsFormat(currentMonth, "yyyy-MM-dd")}
+          initialDate={dateFnsFormat(currentMonth, "yyyy-MM-dd")}
           hideExtraDays
           hideArrows
+          renderHeader={() => null}
           disableMonthChange
           showSixWeeks={false}
           firstDay={1}
-          markedDates={markedDates}
           dayComponent={renderDay}
           theme={{
             backgroundColor: "transparent",
             calendarBackground: "transparent",
             weekVerticalMargin: 0,
             todayTextColor: theme.colors.primary,
-            "stylesheet.calendar.header": {
-              week: {
-                flexDirection: "row",
-                justifyContent: "space-around",
-                marginBottom: 4,
-                paddingHorizontal: 0,
-              },
-              dayHeader: {
-                fontSize: 11,
-                fontWeight: "700",
-                color: theme.colors.textSecondary,
-                textTransform: "uppercase",
-                width: 36,
-                textAlign: "center",
-              },
-            },
+            textSectionTitleColor: theme.colors.textSecondary,
+            textDayHeaderFontSize: 11,
           }}
         />
       )}
 
-      {/* Legend */}
       <View
         style={{
           flexDirection: "row",
@@ -288,7 +249,7 @@ export const CashFlowCalendar = ({
             color: theme.colors.success,
           }}
         >
-          Income: {formatCurrency(totals.income)}
+          Income
         </Text>
         <Text
           style={{
@@ -297,16 +258,7 @@ export const CashFlowCalendar = ({
             color: theme.colors.error,
           }}
         >
-          Expense: {formatCurrency(totals.expense)}
-        </Text>
-        <Text
-          style={{
-            fontSize: 13,
-            fontWeight: "700",
-            color: totals.net >= 0 ? theme.colors.success : theme.colors.error,
-          }}
-        >
-          Net: {formatCurrency(totals.net)}
+          Expense
         </Text>
       </View>
     </View>

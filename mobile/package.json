@@ -61,8 +61,12 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",
-    "expo-module-scripts": "^5.0.8",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "@expo/ngrok": {
+      "uuid": "^14.0.3"
+    }
   },
   "private": true
 }

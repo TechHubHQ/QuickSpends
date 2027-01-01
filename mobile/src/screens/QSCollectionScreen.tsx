@@ -9,10 +9,10 @@ import { useAuth } from "../context/AuthContext";
 import { TagWithSpending, useTags } from "../hooks/useTags";
 import { Trip, useTrips } from "../hooks/useTrips";
 import { useTheme } from "../theme/ThemeContext";
+import { getEventImageSource } from "../utils/eventImages";
+import { getTripFallbackImage } from "../utils/tripImages";
 
 type CollectionKind = "trips" | "events";
-const tripFallbacks = [require("../../assets/stitch/coorg.png"), require("../../assets/stitch/jaipur.png"), require("../../assets/stitch/goa.png")];
-const eventFallbacks = [require("../../assets/stitch/dinner.png"), require("../../assets/stitch/wedding.png"), require("../../assets/stitch/diwali.png")];
 
 export default function QSCollectionScreen({ kind }: { kind: CollectionKind }) {
   const { theme } = useTheme();
@@ -59,7 +59,7 @@ export default function QSCollectionScreen({ kind }: { kind: CollectionKind }) {
     const status = isTrip ? (item as Trip).status : (past ? "past" : new Date((item as TagWithSpending).event_date || 0).toDateString() === new Date().toDateString() ? "today" : "upcoming");
     const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
     const image = isTrip ? (item as Trip).image : "";
-    const source = image ? { uri: image } : (isTrip ? tripFallbacks[index % tripFallbacks.length] : eventFallbacks[index % eventFallbacks.length]);
+    const source = image ? { uri: image } : (isTrip ? getTripFallbackImage(item.id) : getEventImageSource((item as TagWithSpending).event_type));
     const left = Math.max(0, budget - spent);
     return <Pressable key={item.id} onPress={() => goTo(item.id)} style={({ pressed }) => ({ backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, borderRadius: 20, overflow: "hidden", marginBottom: 14, opacity: pressed ? 0.86 : 1 })}>
       <View style={{ height: 126 }}><Image source={source} contentFit="cover" style={{ width: "100%", height: "100%" }} /><View style={{ position: "absolute", top: 12, right: 12, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: status === "active" || status === "today" ? "#064E3B" : "#1E3A8A" }}><Text style={{ color: "#D1FAE5", fontSize: 11, fontWeight: "700", textTransform: "capitalize" }}>{status}</Text></View></View>
@@ -92,5 +92,5 @@ export default function QSCollectionScreen({ kind }: { kind: CollectionKind }) {
 
 function EmptyCollection({ kind, onCreate }: { kind: CollectionKind; onCreate: () => void }) {
   const { theme } = useTheme();
-  return <Pressable onPress={onCreate} style={{ minHeight: 150, padding: 20, alignItems: "center", justifyContent: "center", borderRadius: 20, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, gap: 8 }}><MaterialCommunityIcons name={(kind === "trips" ? "airplane-outline" : "calendar-star") as never} size={32} color={theme.colors.primary} /><Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "700" }}>{kind === "trips" ? "No trips planned yet" : "No active events"}</Text><Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>Tap to create one</Text></Pressable>;
+  return <Pressable onPress={onCreate} style={{ minHeight: 150, padding: 20, alignItems: "center", justifyContent: "center", borderRadius: 20, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.border, gap: 8 }}><MaterialCommunityIcons name={kind === "trips" ? "airplane" : "calendar-star"} size={32} color={theme.colors.primary} /><Text style={{ color: theme.colors.text, fontSize: 15, fontWeight: "700" }}>{kind === "trips" ? "No trips planned yet" : "No active events"}</Text><Text style={{ color: theme.colors.textSecondary, fontSize: 12 }}>Tap to create one</Text></Pressable>;
 }

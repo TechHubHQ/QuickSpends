@@ -42,11 +42,13 @@ export default function QSNetWorthAnalyticsScreen() {
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const { user } = useAuth();
+  const userId = user?.id;
   const { getNetWorth, getCashFlow, getSpendingByCategory, getNeedsWantsSavings, getMerchantSpending } = useAnalytics();
   const { getAccountsByUser } = useAccounts();
   const { getSavingsGoals } = useSavings();
   const [rangeDays, setRangeDays] = useState(180);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [netWorth, setNetWorth] = useState<NetWorthData | null>(null);
   const [cashFlow, setCashFlow] = useState<CashFlowData[]>([]);
   const [categories, setCategories] = useState<CategorySpending[]>([]);
@@ -56,18 +58,19 @@ export default function QSNetWorthAnalyticsScreen() {
   const [savings, setSavings] = useState<any[]>([]);
 
   const fetchData = useCallback(async () => {
-    if (!user?.id) return;
+    if (!userId) return;
     setRefreshing(true);
+    setLoadError(false);
     const options = { type: "days" as const, days: rangeDays };
     try {
       const [net, flow, spending, needsWants, merchants, userAccounts, goals] = await Promise.all([
-        getNetWorth(user.id, options),
-        getCashFlow(user.id, options),
-        getSpendingByCategory(user.id, options),
-        getNeedsWantsSavings(user.id, options),
-        getMerchantSpending(user.id, options),
-        getAccountsByUser(user.id),
-        getSavingsGoals(user.id),
+        getNetWorth(userId, options),
+        getCashFlow(userId, options),
+        getSpendingByCategory(userId, options),
+        getNeedsWantsSavings(userId, options),
+        getMerchantSpending(userId, options),
+        getAccountsByUser(userId),
+        getSavingsGoals(userId),
       ]);
       setNetWorth(net);
       setCashFlow(flow || []);
@@ -76,10 +79,13 @@ export default function QSNetWorthAnalyticsScreen() {
       setTopMerchant(merchants?.[0] ? { merchant_name: merchants[0].merchant_name, count: merchants[0].count } : null);
       setAccounts(userAccounts || []);
       setSavings(goals || []);
+    } catch (error) {
+      console.error("Could not load analytics", error);
+      setLoadError(true);
     } finally {
       setRefreshing(false);
     }
-  }, [user?.id, rangeDays, getNetWorth, getCashFlow, getSpendingByCategory, getNeedsWantsSavings, getMerchantSpending, getAccountsByUser, getSavingsGoals]);
+  }, [userId, rangeDays, getNetWorth, getCashFlow, getSpendingByCategory, getNeedsWantsSavings, getMerchantSpending, getAccountsByUser, getSavingsGoals]);
 
   useFocusEffect(useCallback(() => { fetchData(); }, [fetchData]));
 
@@ -142,6 +148,8 @@ export default function QSNetWorthAnalyticsScreen() {
             <MaterialCommunityIcons name="chevron-down" size={16} color={colors.secondary} />
           </View>
         </View>
+
+        {loadError && <Pressable onPress={fetchData} accessibilityRole="button" style={{ marginHorizontal: 20 }}><Text style={{ color: colors.expense, textAlign: "center" }}>Could not load analytics. Tap to retry.</Text></Pressable>}
 
         <View style={[cardStyle, { marginHorizontal: 20 }]}>
           <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>

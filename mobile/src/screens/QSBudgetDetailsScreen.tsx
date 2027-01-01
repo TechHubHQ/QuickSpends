@@ -19,10 +19,11 @@ import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import Toast from "react-native-toast-message";
+import { QSDetailTransactionRow } from "../components/QSDetailTransactionRow";
 import { useAlert } from "../context/AlertContext";
 import { useAuth } from "../context/AuthContext";
 import { Budget, useBudgets } from "../hooks/useBudgets";
-import { useTransactions } from "../hooks/useTransactions";
+import { Transaction, useTransactions } from "../hooks/useTransactions";
 import { useTheme } from "../theme/ThemeContext";
 import { getSafeIconName } from "../utils/iconMapping";
 
@@ -40,7 +41,7 @@ export default function QSBudgetDetailsScreen() {
     const { showAlert } = useAlert();
 
     const [budget, setBudget] = useState<Budget | null>(null);
-    const [transactions, setTransactions] = useState<any[]>([]);
+    const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
@@ -232,28 +233,8 @@ export default function QSBudgetDetailsScreen() {
                     <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>Recent Activity</Text>
                     {transactions.length > 0 ? (
                         transactions.map((item, index) => (
-                            <Animated.View
-                                key={item.id}
-                                entering={FadeInUp.delay(200 + index * 50).springify()}
-                                style={[styles.transactionItem, { backgroundColor: theme.colors.card, borderColor: theme.colors.border }]}
-                            >
-                                <View style={styles.transactionLeft}>
-                                    <View style={[styles.transactionDateBox, { backgroundColor: theme.colors.backgroundSecondary }]}>
-                                        <Text style={[styles.dateDay, { color: theme.colors.text }]}>{new Date(item.date).getDate()}</Text>
-                                        <Text style={[styles.dateMonth, { color: theme.colors.textSecondary }]}>
-                                            {new Date(item.date).toLocaleDateString(undefined, { month: 'short' })}
-                                        </Text>
-                                    </View>
-                                    <View>
-                                        <Text style={[styles.transactionName, { color: theme.colors.text }]}>{item.name}</Text>
-                                        <Text style={[styles.transactionTime, { color: theme.colors.textSecondary }]}>
-                                            {new Date(item.date).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
-                                        </Text>
-                                    </View>
-                                </View>
-                                <Text style={[styles.transactionAmount, { color: theme.colors.error }]}>
-                                    -{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(Math.abs(item.amount))}
-                                </Text>
+                            <Animated.View key={item.id} entering={FadeInUp.delay(200 + index * 50).springify()}>
+                                <QSDetailTransactionRow transaction={item} />
                             </Animated.View>
                         ))
                     ) : (
@@ -349,46 +330,6 @@ const styles = StyleSheet.create({
         fontSize: 18,
         fontWeight: '700',
         marginBottom: 16,
-    },
-    transactionItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: 16,
-        borderRadius: 16,
-        marginBottom: 12,
-        borderWidth: 1,
-    },
-    transactionLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-    },
-    transactionDateBox: {
-        width: 44,
-        height: 44,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    dateDay: {
-        fontSize: 16,
-        fontWeight: '700',
-    },
-    dateMonth: {
-        fontSize: 10,
-        textTransform: 'uppercase',
-    },
-    transactionName: {
-        fontSize: 16,
-        fontWeight: '600',
-    },
-    transactionTime: {
-        fontSize: 12,
-    },
-    transactionAmount: {
-        fontSize: 16,
-        fontWeight: '700',
     },
     emptyState: {
         padding: 20,

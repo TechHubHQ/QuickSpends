@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { BlurView } from "expo-blur";
 import Animated, { FadeInDown } from "react-native-reanimated";
@@ -24,13 +24,15 @@ import { useTransactions } from "../hooks/useTransactions";
 import { useTrips } from "../hooks/useTrips";
 import { createStyles } from "../styles/QSAddTransaction.styles";
 import { useTheme } from "../theme/ThemeContext";
-import { useTags } from "../hooks/useTags";
+import { Tag, useTags } from "../hooks/useTags";
 import { classifyNws } from "../utils/nwsClassification";
 import { removeUPIReviewItem } from "../lib/upiReviewQueue";
 import { cleanUPIText } from "../utils/upiDetection";
+import { replaceTagSelection } from "../utils/tagTransactions";
 
 type TransactionType = 'income' | 'expense' | 'transfer';
 type RecurringType = 'one-time' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'custom';
+type SelectedTag = Pick<Tag, "id" | "name" | "color" | "is_event"> & Partial<Pick<Tag, "is_system">>;
 
 const NWS_TYPE_TO_TAG_NAME: Record<string, string> = {
   needs: 'Need',
@@ -40,6 +42,7 @@ const NWS_TYPE_TO_TAG_NAME: Record<string, string> = {
 
 const LINK_PILLS = [
   { key: 'tag', icon: 'tag', label: 'Tag', color: '#8B5CF6' },
+  { key: 'event', icon: 'calendar-star', label: 'Event', color: '#10B981' },
   { key: 'trip', icon: 'airplane', label: 'Trip', color: '#FBBF24' },
   { key: 'savings', icon: 'piggy-bank', label: 'Savings', color: '#E91E63' },
   { key: 'loan', icon: 'handshake', label: 'Loan', color: '#FF5722' },
@@ -65,9 +68,11 @@ export default function QSAddTransactionScreen() {
     const { addTransaction, updateTransaction, loading: saving } = useTransactions();
     const { getSavingsGoals } = useSavings();
     const { getLoans } = useLoans();
-    const { getSystemTags } = useTags();
+    const { getSystemTags, getTransactionTags } = useTags();
 
     const editTransaction = params.editTransaction ? JSON.parse(params.editTransaction as string) : null;
+    const editTransactionId: string | undefined = editTransaction?.id;
+    const editTransactionTagId: string | undefined = editTransaction?.tag_id;
     const paymentProvider = cleanUPIText(getParam("initialPaymentProvider") || editTransaction?.payment_provider) || "";
     const payeeUpiId = cleanUPIText(getParam("initialPayeeUpiId") || editTransaction?.payee_upi_id) || "";
 
@@ -118,7 +123,8 @@ export default function QSAddTransactionScreen() {
     const [isSavings, setIsSavings] = useState(!!editTransaction?.savings_id);
     const [savingsAction, setSavingsAction] = useState<'contribute' | 'withdraw'>('contribute');
     const [isLoan, setIsLoan] = useState(!!editTransaction?.loan_id);
-    const [selectedTags, setSelectedTags] = useState<any[]>(
+    const [selectedTags, setSelectedTags] = useState<SelectedTag[]>(
+        Array.isArray(editTransaction?.tags) && editTransaction.tags.length > 0 ? editTransaction.tags :
         editTransaction?.tag_id ? [{
             id: editTransaction.tag_id,
             name: editTransaction.tag_name || '',
@@ -127,7 +133,13 @@ export default function QSAddTransactionScreen() {
         }] : []
     );
     const [showTagPicker, setShowTagPicker] = useState(false);
+    const [pickerKind, setPickerKind] = useState<"tag" | "event">("tag");
+    const [tagLinksReady, setTagLinksReady] = useState(!editTransaction?.id);
     const [systemTags, setSystemTags] = useState<any[]>([]);
+    const selectedPickerIds = useMemo(
+        () => selectedTags.filter(t => !!t.is_event === (pickerKind === "event")).map(t => t.id),
+        [selectedTags, pickerKind],
+    );
 
     const getSelectedCategory = () => categories.find(c => c.id === categoryId);
     const getSelectedSubCategory = () => categories.find(c => c.id === subCategoryId);
@@ -140,7 +152,10 @@ export default function QSAddTransactionScreen() {
     const getActiveLinkLabel = (key: string): string | null => {
         switch (key) {
             case 'tag':
-                return selectedTags.length > 0 ? `${selectedTags.length} tag${selectedTags.length > 1 ? 's' : ''}` : null;
+            case 'event': {
+                const matching = selectedTags.filter(tag => !!tag.is_event === (key === 'event'));
+                return matching.length > 0 ? `${matching.length} ${key}${matching.length > 1 ? 's' : ''}` : null;
+            }
             case 'trip':
                 return selectedTripId ? (getSelectedTrip()?.name || 'Trip') : null;
             case 'savings':
@@ -155,6 +170,12 @@ export default function QSAddTransactionScreen() {
     const openLinkPicker = (key: string) => {
         switch (key) {
             case 'tag':
+            case 'event':
+                if (!tagLinksReady) {
+                    Toast.show({ type: 'error', text1: 'Linked tags are unavailable', text2: 'Reopen this transaction to retry.' });
+                    return;
+                }
+                setPickerKind(key);
                 setShowTagPicker(true);
                 break;
             case 'trip':
@@ -184,16 +205,29 @@ export default function QSAddTransactionScreen() {
 
     // Track which link pills are active
     const [activeLinks, setActiveLinks] = useState<Record<string, boolean>>({
-        tag: selectedTags.length > 0,
+        tag: selectedTags.some(tag => !tag.is_event),
+        event: selectedTags.some(tag => !!tag.is_event),
         trip: !!editTransaction?.trip_id,
         savings: !!editTransaction?.savings_id,
         loan: !!editTransaction?.loan_id,
     });
 
     useEffect(() => {
-        if (editTransaction) {
-        }
-    }, [params.editTransaction]);
+        if (!editTransactionId) return;
+        let cancelled = false;
+        getTransactionTags(editTransactionId, editTransactionTagId).then(tags => {
+            if (!cancelled) {
+                setSelectedTags(tags);
+                setTagLinksReady(true);
+            }
+        }).catch(error => {
+            if (!cancelled) {
+                console.error("Failed to load transaction links:", error);
+                Toast.show({ type: 'error', text1: 'Could not load linked tags and events', text2: 'Reopen this transaction to retry.' });
+            }
+        });
+        return () => { cancelled = true; };
+    }, [editTransactionId, editTransactionTagId, getTransactionTags]);
 
     useEffect(() => {
         if (params.savingsId) {
@@ -314,6 +348,10 @@ export default function QSAddTransactionScreen() {
 
     const handleSave = async () => {
         if (!user) return;
+        if (!tagLinksReady) {
+            Toast.show({ type: 'error', text1: 'Could not load transaction links', text2: 'Reopen this transaction to retry.' });
+            return;
+        }
 
         if ((type !== 'transfer' && !name) || !amount || !accountId) {
             Toast.show({
@@ -364,7 +402,7 @@ export default function QSAddTransactionScreen() {
                 to_account_id: type === 'transfer' ? toAccountId : undefined,
                 savings_id: isSavings ? savingsId : undefined,
                 loan_id: isLoan ? loanId : undefined,
-                tag_id: selectedTags[0]?.id || undefined,
+                tag_id: selectedTags.find(t => t.is_event)?.id || selectedTags[0]?.id || undefined,
                 tag_ids: selectedTags.map(t => t.id),
             });
 
@@ -375,6 +413,8 @@ export default function QSAddTransactionScreen() {
                     text2: 'Transaction updated successfully'
                 });
                 router.back();
+            } else {
+                Toast.show({ type: 'error', text1: 'Could not update transaction', text2: 'Please try again.' });
             }
         } else {
             const savingsGoalName = getSelectedSavingsGoal()?.name;
@@ -416,7 +456,7 @@ export default function QSAddTransactionScreen() {
                 to_account_id: type === 'transfer' ? toAccountId : undefined,
                 savings_id: isSavings ? savingsId : undefined,
                 loan_id: isLoan ? loanId : undefined,
-                tag_id: selectedTags[0]?.id || undefined,
+                tag_id: selectedTags.find(t => t.is_event)?.id || selectedTags[0]?.id || undefined,
                 tag_ids: selectedTags.map(t => t.id),
             }, recurringOptions);
 
@@ -428,18 +468,30 @@ export default function QSAddTransactionScreen() {
                     text2: 'Transaction added successfully'
                 });
                 router.back();
+            } else {
+                Toast.show({ type: 'error', text1: 'Could not add transaction', text2: 'Please try again.' });
             }
         }
     };
 
     const toggleLinkPill = (key: string) => {
-        const nextActive = !activeLinks[key];
+        if ((key === 'tag' || key === 'event') && !tagLinksReady) {
+            Toast.show({ type: 'error', text1: 'Linked tags are unavailable', text2: 'Reopen this transaction to retry.' });
+            return;
+        }
+        const currentlyActive = key === 'tag' || key === 'event'
+            ? selectedTags.some(tag => !!tag.is_event === (key === 'event'))
+            : activeLinks[key];
+        const nextActive = !currentlyActive;
         setActiveLinks(prev => ({ ...prev, [key]: nextActive }));
 
         if (!nextActive) {
             switch (key) {
                 case 'tag':
-                    setSelectedTags([]);
+                    setSelectedTags(prev => replaceTagSelection(prev, [], false));
+                    break;
+                case 'event':
+                    setSelectedTags(prev => replaceTagSelection(prev, [], true));
                     break;
                 case 'trip':
                     setIsTrip(false);
@@ -710,7 +762,9 @@ export default function QSAddTransactionScreen() {
                             </View>
                             <View style={styles.linkTilesGrid}>
                                 {LINK_PILLS.map((pill) => {
-                                    const isActive = activeLinks[pill.key];
+                                    const isActive = pill.key === 'tag' || pill.key === 'event'
+                                        ? selectedTags.some(tag => !!tag.is_event === (pill.key === 'event'))
+                                        : activeLinks[pill.key];
                                     const label = getActiveLinkLabel(pill.key);
                                     return (
                                         <View
@@ -745,9 +799,9 @@ export default function QSAddTransactionScreen() {
                                 })}
                             </View>
                             {/* Selected tags inline row */}
-                            {selectedTags.length > 0 && (
+                            {tagLinksReady && selectedTags.length > 0 && (
                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 }}>
-                                    {selectedTags.map((tag: any) => (
+                                    {selectedTags.map(tag => (
                                         <View key={tag.id} style={{
                                             flexDirection: 'row', alignItems: 'center', gap: 2,
                                             paddingHorizontal: 6, paddingVertical: 2, borderRadius: 8,
@@ -758,14 +812,18 @@ export default function QSAddTransactionScreen() {
                                             </Text>
                                             <TouchableOpacity onPress={() => setSelectedTags(prev => {
                                                 const next = prev.filter(t => t.id !== tag.id);
-                                                setActiveLinks(current => ({ ...current, tag: next.length > 0 }));
+                                                setActiveLinks(current => ({
+                                                    ...current,
+                                                    tag: next.some(t => !t.is_event),
+                                                    event: next.some(t => !!t.is_event),
+                                                }));
                                                 return next;
                                             })} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
                                                 <MaterialCommunityIcons name="close-circle" size={12} color={tag.color + '80'} />
                                             </TouchableOpacity>
                                         </View>
                                     ))}
-                                    <TouchableOpacity onPress={() => setShowTagPicker(true)} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
+                                    <TouchableOpacity onPress={() => openLinkPicker('tag')} style={{ paddingHorizontal: 4, paddingVertical: 2 }}>
                                         <MaterialCommunityIcons name="pencil" size={12} color={theme.colors.textTertiary} />
                                     </TouchableOpacity>
                                 </View>
@@ -1039,15 +1097,16 @@ export default function QSAddTransactionScreen() {
                 }}
             />
 
-            <QSTagPicker
+            {showTagPicker && <QSTagPicker
                 visible={showTagPicker}
                 onClose={() => setShowTagPicker(false)}
-                selectedIds={selectedTags.map(t => t.id)}
+                kind={pickerKind}
+                selectedIds={selectedPickerIds}
                 onSelect={(tags) => {
-                    setSelectedTags(tags);
-                    setActiveLinks(prev => ({ ...prev, tag: tags.length > 0 }));
+                    setSelectedTags(prev => replaceTagSelection(prev, tags, pickerKind === "event"));
+                    setActiveLinks(prev => ({ ...prev, [pickerKind]: tags.length > 0 }));
                 }}
-            />
+            />}
         </>
     );
 }

@@ -24,7 +24,8 @@ QuickSpends
 
 ## Getting started
 
-Prerequisites: Node.js 18+ and npm. For native development, use Expo Go or an
+Prerequisites: a Node.js version supported by Expo (22.13+ on 22.x, 24.3+ on
+24.x, 26.x, or 27+) and npm. For native development, use Expo Go or an
 Android/iOS emulator.
 
 ```bash

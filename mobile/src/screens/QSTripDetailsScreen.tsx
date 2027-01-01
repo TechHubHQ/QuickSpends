@@ -23,13 +23,14 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { AlertButton, QSAlertModal } from "../components/QSAlertModal";
+import { QSDetailTransactionRow } from "../components/QSDetailTransactionRow";
 import { QSHeader } from "../components/QSHeader";
-import { QSTransactionIndicators } from "../components/QSTransactionIndicators";
 import { Transaction, useTransactions } from "../hooks/useTransactions";
 import { Trip, useTrips } from "../hooks/useTrips";
 import { createStyles } from "../styles/QSTripDetails.styles";
 import { useTheme } from "../theme/ThemeContext";
 import { getSafeIconName } from "../utils/iconMapping";
+import { getTripFallbackImage } from "../utils/tripImages";
 
 interface QSTripDetailsScreenProps {
   id: string;
@@ -51,6 +52,7 @@ export default function QSTripDetailsScreen({ id }: QSTripDetailsScreenProps) {
   const [categorySpending, setCategorySpending] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [failedTripImage, setFailedTripImage] = useState<string | null>(null);
 
   // Filter State
   const [sortOption, setSortOption] = useState<
@@ -354,9 +356,11 @@ export default function QSTripDetailsScreen({ id }: QSTripDetailsScreenProps) {
         {/* Parallax Header */}
         <Animated.View style={[styles.header as any, headerAnimatedStyle]}>
           <Image
-            source={trip.image}
+            source={trip.image && failedTripImage !== trip.image ? { uri: trip.image } : getTripFallbackImage(trip.id)}
             style={styles.headerImage}
             contentFit="cover"
+            transition={300}
+            onError={() => setFailedTripImage(trip.image)}
           />
           <View style={styles.headerOverlay} />
           <View style={styles.headerContent}>
@@ -785,77 +789,18 @@ export default function QSTripDetailsScreen({ id }: QSTripDetailsScreenProps) {
                       key={item.id}
                       entering={FadeInUp.delay(300 + index * 50).springify()}
                     >
-                      <Pressable
-                        style={({ pressed }) => [
-                          styles.transactionItem,
-                          pressed && { opacity: 0.7 }
-                        ]}
+                      <QSDetailTransactionRow
+                        transaction={item}
+                        hideTrip
+                        transferAsExpense
+                        categoryFallback="Trip expense"
                         onPress={() =>
                           router.push({
                             pathname: "/transaction-details",
                             params: { transaction: JSON.stringify(item) },
                           })
                         }
-                      >
-                        <View style={styles.transactionLeft}>
-                          <View
-                            style={[
-                              styles.transactionIconBox,
-                              {
-                                backgroundColor:
-                                  (item.category_color ||
-                                    theme.colors.primary) + "15",
-                              },
-                            ]}
-                          >
-                            <MaterialCommunityIcons
-                              name={getSafeIconName(
-                                item.category_icon || "receipt",
-                              )}
-                              size={22}
-                              color={
-                                item.category_color || theme.colors.primary
-                              }
-                            />
-                          </View>
-                          <View style={styles.transactionInfo}>
-                            <Text
-                              style={[
-                                styles.transactionName,
-                                { flex: 1, marginRight: 8 },
-                              ]}
-                              numberOfLines={1}
-                            >
-                              {item.name}
-                            </Text>
-                            <View
-                              style={{
-                                flexDirection: "row",
-                                alignItems: "center",
-                                gap: 6,
-                                marginTop: 2,
-                              }}
-                            >
-                              <Text style={styles.transactionDate} numberOfLines={1}>
-                                {item.category_name || "Trip expense"} · {item.account_name || "Account"} · {new Date(item.date).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-                              </Text>
-                              <QSTransactionIndicators tripId={item.trip_id} savingsId={item.savings_id} loanId={item.loan_id} hideTrip />
-                            </View>
-                          </View>
-                        </View>
-                        <Text
-                          style={[
-                            styles.transactionAmount,
-                            {
-                              color:
-                              item.type === "income" ? theme.colors.success : theme.colors.error,
-                            },
-                          ]}
-                        >
-                          {item.type === "income" ? "+" : "-"}
-                          {formatCurrency(Math.abs(item.amount))}
-                        </Text>
-                      </Pressable>
+                      />
                     </Animated.View>
                   ))}
                   {transactions.length > 5 && (

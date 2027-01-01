@@ -50,6 +50,9 @@ export interface Transaction {
 // Batch-fetch tags from transaction_tags junction table and attach to transactions
 async function attachTags(transactions: any[]): Promise<void> {
   if (transactions.length === 0) return;
+  transactions.forEach(t => {
+    if (!Array.isArray(t.tags)) t.tags = t.tags ? [t.tags] : [];
+  });
   try {
     const ids = transactions.map(t => t.id);
     const { data: links } = await mockDataClient
@@ -73,7 +76,10 @@ async function attachTags(transactions: any[]): Promise<void> {
       if (!tagMap[l.transaction_id]) tagMap[l.transaction_id] = [];
       if (tagById[l.tag_id]) tagMap[l.transaction_id].push(tagById[l.tag_id]);
     });
-    transactions.forEach(t => { t.tags = tagMap[t.id] || []; });
+    transactions.forEach(t => {
+      const allTags = [...(t.tags || []), ...(tagMap[t.id] || [])];
+      t.tags = [...new Map(allTags.map((tag: TransactionTag) => [tag.id, tag])).values()];
+    });
   } catch (_e) { /* table may not exist yet */ }
 }
 
@@ -101,7 +107,7 @@ const TRANSACTION_SELECT = `
   trips (name),
   savings (name),
   recurring_configs (frequency),
-  tags!transactions_tag_id_fkey (name, color, is_event)
+  tags!transactions_tag_id_fkey (id, name, color, is_event)
 `;
 
 function flattenTransaction(t: any): Transaction {
@@ -116,6 +122,7 @@ function flattenTransaction(t: any): Transaction {
     trip_name: t.trips?.name,
     savings_name: t.savings?.name,
     recurring_frequency: t.recurring_configs?.frequency,
+    tags: Array.isArray(t.tags) ? t.tags : t.tags ? [t.tags] : [],
     tag_name: t.tags?.name,
     tag_color: t.tags?.color,
     tag_is_event: t.tags?.is_event,
@@ -797,9 +804,18 @@ export const useTransactions = () => {
           ...(transaction.tag_id ? [transaction.tag_id] : []),
         ])];
         if (allTagIds.length > 0) {
-          await mockDataClient.from("transaction_tags").insert(
+          const { error: linkError } = await mockDataClient.from("transaction_tags").insert(
             allTagIds.map(tag_id => ({ transaction_id: newTrans.id, tag_id }))
           );
+          if (linkError) {
+            const { error: rollbackError } = await mockDataClient.from("transactions").delete().eq("id", newTrans.id);
+            if (rollbackError) throw new Error(`Failed to save links and remove the incomplete transaction: ${String(rollbackError)}`);
+            if (recurringOptions && recurringId) {
+              const { error: recurringRollbackError } = await mockDataClient.from("recurring_configs").delete().eq("id", recurringId);
+              if (recurringRollbackError) throw new Error(`Failed to save links and remove the recurring setup: ${String(recurringRollbackError)}`);
+            }
+            throw linkError;
+          }
         }
 
         // 3. Update Savings if linked (Exclude Reconciliations)

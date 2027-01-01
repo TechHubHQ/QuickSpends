@@ -162,15 +162,37 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         paddingLeft: theme.spacing.l,
     },
     budgetCard: {
-        width: 200,
+        width: 280,
+        height: 160,
         padding: 16,
         borderRadius: theme.borderRadius.l,
         backgroundColor: theme.colors.card,
         borderWidth: 1,
         borderColor: theme.colors.border,
         marginRight: 16,
-        gap: 12,
+        justifyContent: "space-between",
+        overflow: "hidden",
         ...theme.shadows.small,
+    },
+    budgetBackground: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+    },
+    budgetWatermark: {
+        position: "absolute",
+        right: -12,
+        top: 30,
+        opacity: 0.08,
+    },
+    budgetHeaderLeft: {
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        flex: 1,
+        marginRight: 10,
     },
     budgetIconWrapper: {
         width: 40,
@@ -190,27 +212,36 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         fontWeight: "700",
         color: theme.colors.textTertiary,
     },
+    budgetMeta: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 6,
+    },
+    budgetPeriod: {
+        color: theme.colors.textSecondary,
+        fontSize: 11,
+        flexShrink: 1,
+    },
+    budgetStatus: {
+        borderRadius: 10,
+        paddingHorizontal: 7,
+        paddingVertical: 3,
+    },
+    budgetStatusText: {
+        fontSize: 10,
+        fontWeight: "700",
+    },
     budgetName: {
         fontSize: 15,
         fontWeight: "600",
         color: theme.colors.text,
+        flexShrink: 1,
     },
     budgetRemaining: {
         fontSize: 12,
         color: theme.colors.textSecondary,
         marginTop: 2,
-    },
-    progressBarBackground: {
-        height: 6,
-        width: "100%",
-        backgroundColor: theme.colors.card,
-        borderRadius: 3,
-        overflow: "hidden",
-        marginTop: 8, // Added margin for spacing
-    },
-    progressBarFill: {
-        height: "100%",
-        borderRadius: 3,
     },
     transactionList: {
         paddingHorizontal: theme.spacing.l,
@@ -312,7 +343,11 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         position: "absolute",
     },
     tripOverlay: {
-        ...StyleSheet.absoluteFillObject,
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
         backgroundColor: theme.colors.overlay, // Use theme overlay
         padding: 16,
         justifyContent: "space-between",
@@ -388,13 +423,15 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         alignItems: "flex-end",
         marginTop: 8,
     },
+    tripBudgetInfo: {
+        alignItems: "flex-end",
+    },
     tripAmount: {
         fontSize: 16,
         fontWeight: "800",
         color: "#FFFFFF",
-    },
-    tripBudgetInfo: {
-        alignItems: "flex-end",
+        flexShrink: 1,
+        marginRight: 8,
     },
     tripBudgetText: {
         fontSize: 10,
@@ -417,90 +454,20 @@ export const createStyles = (theme: Theme) => StyleSheet.create({
         paddingLeft: theme.spacing.l,
     },
     eventCard: {
-        width: 180,
-        padding: theme.spacing.m,
+        width: 280,
+        height: 160,
         borderRadius: theme.borderRadius.l,
         backgroundColor: theme.colors.card,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        marginRight: 12,
-        gap: theme.spacing.s,
+        borderWidth: 2,
+        borderColor: "transparent",
+        marginRight: 16,
+        overflow: "hidden",
+        position: "relative",
         ...theme.shadows.small,
     },
-    eventCardTop: {
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-    },
-    eventIconBox: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        alignItems: "center",
-        justifyContent: "center",
-    },
-    eventTypeBadge: {
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 8,
-    },
-    eventTypeBadgeText: {
-        fontSize: 10,
-        fontWeight: "700",
-        textTransform: "capitalize",
-    },
-    eventCardName: {
-        fontSize: 15,
-        fontWeight: "700",
-        color: theme.colors.text,
-    },
-    eventCardDateRow: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-    },
-    eventCardDate: {
-        fontSize: 12,
-        color: theme.colors.textSecondary,
-        fontWeight: "500",
-    },
-    eventBudgetSection: {
-        gap: 4,
-    },
-    eventBudgetBar: {
-        height: 6,
-        borderRadius: 3,
-        backgroundColor: theme.colors.card,
-        overflow: "hidden",
-    },
-    eventBudgetBarFill: {
+    eventCardImage: {
+        width: "100%",
         height: "100%",
-        borderRadius: 3,
-    },
-    eventBudgetRow: {
-        flexDirection: "row",
-        alignItems: "center",
-    },
-    eventBudgetSpent: {
-        fontSize: 11,
-        fontWeight: "600",
-        color: theme.colors.text,
-    },
-    eventBudgetTotal: {
-        fontSize: 11,
-        color: theme.colors.textTertiary,
-    },
-    eventDaysBadge: {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 8,
-        alignSelf: "flex-start",
-    },
-    eventDaysText: {
-        fontSize: 11,
-        fontWeight: "600",
+        position: "absolute",
     },
 });

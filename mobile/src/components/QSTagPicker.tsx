@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import React, { useState, useEffect } from "react";
-import { StyleSheet, Text, TouchableOpacity, View, TextInput, ActivityIndicator } from "react-native";
+import React, { useState, useEffect, useCallback } from "react";
+import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from "react-native";
 import { useTheme } from "../theme/ThemeContext";
 import { useTags, Tag, SYSTEM_TAG_NAMES } from "../hooks/useTags";
 import { useAuth } from "../context/AuthContext";
@@ -11,6 +11,7 @@ interface QSTagPickerProps {
     onClose: () => void;
     selectedIds?: string[];
     onSelect: (tags: Tag[]) => void;
+    kind?: "tag" | "event";
 }
 
 export function QSTagPicker({
@@ -18,35 +19,34 @@ export function QSTagPicker({
     onClose,
     selectedIds = [],
     onSelect,
+    kind = "tag",
 }: QSTagPickerProps) {
     const { theme } = useTheme();
     const { user } = useAuth();
-    const { getTagsByUser, addTag, loading } = useTags();
+    const { getTagsByUser, addTag, loading, error } = useTags();
+    const userId = user?.id;
 
     const [tags, setTags] = useState<Tag[]>([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [creating, setCreating] = useState(false);
+    const [ready, setReady] = useState(false);
     const [selected, setSelected] = useState<Set<string>>(new Set(selectedIds));
 
-    useEffect(() => {
-        if (visible) {
-            setSelected(new Set(selectedIds));
-        }
-    }, [visible, selectedIds]);
+    const loadTags = useCallback(async () => {
+        if (!userId) return;
+        const fetchedTags = await getTagsByUser(userId);
+        setTags(fetchedTags);
+        setReady(true);
+    }, [getTagsByUser, userId]);
 
     useEffect(() => {
-        if (visible && user) {
+        if (visible && userId) {
             loadTags();
         }
-    }, [visible, user]);
-
-    const loadTags = async () => {
-        if (!user) return;
-        const fetchedTags = await getTagsByUser(user.id);
-        setTags(fetchedTags);
-    };
+    }, [visible, userId, loadTags]);
 
     const filteredTags = tags.filter(tag =>
+        !!tag.is_event === (kind === "event") &&
         tag.name.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
@@ -63,7 +63,7 @@ export function QSTagPicker({
     };
 
     const handleDone = () => {
-        const selectedTags = tags.filter(t => selected.has(t.id));
+        const selectedTags = tags.filter(t => !!t.is_event === (kind === "event") && selected.has(t.id));
         onSelect(selectedTags);
         onClose();
     };
@@ -82,6 +82,7 @@ export function QSTagPicker({
                 name: cleanName,
                 color: randomColor,
                 is_event: false,
+                is_system: false,
             });
 
             if (newTag) {
@@ -97,24 +98,24 @@ export function QSTagPicker({
     };
 
     const exactMatchExists = tags.some(
-        (tag) => tag.name.toLowerCase() === searchQuery.trim().toLowerCase()
+        (tag) => !tag.is_event && tag.name.toLowerCase() === searchQuery.trim().toLowerCase()
     );
 
     return (
         <QSBottomSheet
             visible={visible}
             onClose={onClose}
-            title="Select Tags"
+            title={kind === "event" ? "Select Events" : "Select Tags"}
             showSearch
-            searchPlaceholder="Search or type new tag..."
+            searchPlaceholder={kind === "event" ? "Search events..." : "Search or type new tag..."}
             searchValue={searchQuery}
             onSearchChange={setSearchQuery}
-            showDoneButton
+            showDoneButton={ready && !loading && !error}
             onDone={handleDone}
         >
             <View style={styles.list}>
                 {/* Quick Create option if text typed does not match exactly */}
-                {searchQuery.trim().length > 0 && !exactMatchExists && (
+                {kind === "tag" && searchQuery.trim().length > 0 && !exactMatchExists && (
                     <TouchableOpacity
                         style={[
                             styles.item,
@@ -147,18 +148,25 @@ export function QSTagPicker({
                 )}
 
                 {/* Tags List */}
-                {loading && tags.length === 0 ? (
+                {!ready || loading ? (
                     <View style={styles.center}>
                         <ActivityIndicator size="small" color={theme.colors.primary} />
+                    </View>
+                ) : error ? (
+                    <View style={styles.center}>
+                        <Text style={[styles.noTagsText, { color: theme.colors.error }]}>Could not load {kind === "event" ? "events" : "tags"}.</Text>
+                        <TouchableOpacity onPress={loadTags} accessibilityRole="button">
+                            <Text style={{ color: theme.colors.primary }}>Try again</Text>
+                        </TouchableOpacity>
                     </View>
                 ) : filteredTags.length === 0 ? (
                     searchQuery.trim() === "" ? (
                         <View style={styles.center}>
                             <Text style={[styles.noTagsText, { color: theme.colors.textSecondary }]}>
-                                No tags created yet.
+                                {kind === "event" ? "No events created yet." : "No tags created yet."}
                             </Text>
                             <Text style={[styles.noTagsSub, { color: theme.colors.textTertiary }]}>
-                                Type in search to create a new tag.
+                                {kind === "event" ? "Create an event from the Events screen." : "Type in search to create a new tag."}
                             </Text>
                         </View>
                     ) : null
